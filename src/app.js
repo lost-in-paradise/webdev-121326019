@@ -30,7 +30,8 @@ app.use(
   })
 );
 
-// Serve login assets without requireAuth
+// Serve static assets without requireAuth
+app.use('/assets', express.static(path.join(rootDir, 'public/assets')));
 app.use('/login-assets', express.static(path.join(rootDir, 'public/login-assets')));
 
 app.get('/login', (req, res) => {

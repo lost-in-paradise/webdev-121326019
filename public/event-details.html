@@ -4,21 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Event Details - Club Events</title>
-  <style>
-    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
-    .event-card { border: 1px solid #ccc; padding: 20px; margin-bottom: 20px; border-radius: 4px; }
-    .event-title { font-weight: bold; font-size: 1.3em; margin-bottom: 10px; }
-    .event-detail { margin-bottom: 8px; }
-    #message-area { margin-bottom: 15px; font-weight: bold; }
-    button, a.btn { margin-top: 12px; margin-right: 8px; padding: 8px 16px; cursor: pointer; display: inline-block; text-decoration: none; background: #eee; color: #000; border: 1px solid #ccc; border-radius: 4px; }
-    button:hover, a.btn:hover { background: #ddd; }
-  </style>
+  <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <p><a href="/events" class="btn">&larr; Back to Events</a></p>
-  <h1>Event Details</h1>
-  <div id="message-area"></div>
-  <div id="event-container">Loading event details...</div>
+  <div class="container">
+    <p><a href="/events" class="btn">&larr; Back to Events</a></p>
+    <h1>Event Details</h1>
+    <div id="message-area"></div>
+    <div id="event-container">Loading event details...</div>
+  </div>
   <script>
     async function loadEventDetails() {
       const urlParams = new URLSearchParams(window.location.search);
@@ -74,7 +68,8 @@
           statusEl.className = 'event-detail';
           if (ev.status === 'cancelled') {
             statusEl.textContent = 'Status: Cancelled';
-            statusEl.style.color = 'red';
+            statusEl.style.color = 'var(--danger)';
+            statusEl.style.fontWeight = 'bold';
             regStatusEl.style.display = 'none';
           }
 
@@ -92,8 +87,10 @@
 
           if (role === 'member' && ev.status !== 'cancelled') {
             const actionBtn = document.createElement('button');
+            actionBtn.style.marginRight = 'var(--space-2)';
             if (ev.is_registered) {
               actionBtn.textContent = 'Withdraw';
+              actionBtn.className = 'btn btn-danger';
               actionBtn.addEventListener('click', async () => {
                 actionBtn.disabled = true;
                 try {
@@ -101,18 +98,22 @@
                   const delData = await delRes.json();
                   if (delRes.ok && delData.success) {
                     messageArea.textContent = delData.message || 'You have withdrawn';
+                    messageArea.className = 'message message-success';
                     loadEventDetails();
                   } else {
                     messageArea.textContent = delData.error || 'Error withdrawing';
+                    messageArea.className = 'message message-error';
                     actionBtn.disabled = false;
                   }
                 } catch (err) {
                   messageArea.textContent = 'Error withdrawing';
+                  messageArea.className = 'message message-error';
                   actionBtn.disabled = false;
                 }
               });
             } else {
               actionBtn.textContent = 'Sign Up';
+              actionBtn.className = 'btn btn-primary';
               actionBtn.addEventListener('click', async () => {
                 actionBtn.disabled = true;
                 try {
@@ -120,13 +121,16 @@
                   const postData = await postRes.json();
                   if (postRes.ok && postData.success) {
                     messageArea.textContent = postData.message || 'You are signed up';
+                    messageArea.className = 'message message-success';
                     loadEventDetails();
                   } else {
                     messageArea.textContent = postData.error || 'Error signing up';
+                    messageArea.className = 'message message-error';
                     actionBtn.disabled = false;
                   }
                 } catch (err) {
                   messageArea.textContent = 'Error signing up';
+                  messageArea.className = 'message message-error';
                   actionBtn.disabled = false;
                 }
               });
@@ -139,18 +143,20 @@
             signupsBtn.className = 'btn';
             signupsBtn.textContent = 'View sign-ups';
             signupsBtn.href = `/event-signups?id=${ev.id}`;
+            signupsBtn.style.marginRight = 'var(--space-2)';
             card.appendChild(signupsBtn);
 
             const editBtn = document.createElement('a');
             editBtn.className = 'btn';
             editBtn.textContent = 'Edit Event';
             editBtn.href = `/event?id=${ev.id}`;
+            editBtn.style.marginRight = 'var(--space-2)';
             card.appendChild(editBtn);
 
             if (ev.status !== 'cancelled') {
               const cancelBtn = document.createElement('button');
               cancelBtn.textContent = 'Cancel Event';
-              cancelBtn.style.background = '#ffdddd';
+              cancelBtn.className = 'btn btn-danger';
               cancelBtn.addEventListener('click', async () => {
                 if (!confirm('Are you sure you want to cancel this event?')) return;
                 cancelBtn.disabled = true;
@@ -159,13 +165,16 @@
                   const cancelData = await cancelRes.json();
                   if (cancelRes.ok && cancelData.success) {
                     messageArea.textContent = 'Event has been cancelled';
+                    messageArea.className = 'message message-success';
                     loadEventDetails();
                   } else {
                     messageArea.textContent = cancelData.error || 'Error cancelling event';
+                    messageArea.className = 'message message-error';
                     cancelBtn.disabled = false;
                   }
                 } catch (err) {
                   messageArea.textContent = 'Error cancelling event';
+                  messageArea.className = 'message message-error';
                   cancelBtn.disabled = false;
                 }
               });

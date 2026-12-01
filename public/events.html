@@ -4,22 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Events - Club Events</title>
-  <style>
-    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
-    .event-card { border: 1px solid #ccc; padding: 15px; margin-bottom: 10px; border-radius: 4px; }
-    .event-title { font-weight: bold; font-size: 1.1em; }
-    #message-area { margin-bottom: 15px; font-weight: bold; }
-    button { margin-top: 8px; padding: 6px 12px; cursor: pointer; }
-    a.btn { margin-top: 8px; margin-right: 8px; padding: 6px 12px; cursor: pointer; display: inline-block; text-decoration: none; background: #eee; color: #000; border: 1px solid #ccc; border-radius: 4px; }
-    a.btn:hover { background: #ddd; }
-  </style>
+  <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <h1>Upcoming Events</h1>
-  <div id="message-area"></div>
-  <div id="organizer-actions" style="margin-bottom: 15px;"></div>
-  <div id="events-container">Loading events...</div>
-  <button id="logout-btn" style="margin-top: 20px;">Log Out</button>
+  <div class="container">
+    <h1>Upcoming Events</h1>
+    <div id="message-area"></div>
+    <div id="organizer-actions" style="margin-bottom: var(--space-4);"></div>
+    <div id="events-container">Loading events...</div>
+    <button id="logout-btn" style="margin-top: var(--space-5);">Log Out</button>
+  </div>
   <script>
     async function loadEvents() {
       const container = document.getElementById('events-container');
@@ -33,7 +27,6 @@
         if (role === 'organizer' || role === 'admin') {
           const createBtn = document.createElement('button');
           createBtn.textContent = 'Create event';
-          createBtn.style.marginRight = '8px';
           createBtn.addEventListener('click', () => {
             window.location.href = '/event';
           });
@@ -67,21 +60,22 @@
             titleEl.className = 'event-title';
             titleEl.textContent = ev.title;
             titleEl.href = `/event-details?id=${ev.id}`;
-            titleEl.style.display = 'block';
-            titleEl.style.color = '#0066cc';
-            titleEl.style.textDecoration = 'none';
 
             const dateEl = document.createElement('div');
+            dateEl.className = 'event-detail';
             const dateStr = new Date(ev.starts_at).toLocaleString();
             dateEl.textContent = `Date: ${dateStr}`;
 
             const freeEl = document.createElement('div');
+            freeEl.className = 'event-detail';
             freeEl.textContent = `Free Places: ${ev.free_places}`;
 
             const statusEl = document.createElement('div');
+            statusEl.className = 'event-detail';
             if (ev.status === 'cancelled') {
               statusEl.textContent = 'Status: Cancelled';
-              statusEl.style.color = 'red';
+              statusEl.style.color = 'var(--danger)';
+              statusEl.style.fontWeight = 'bold';
             }
 
             card.appendChild(titleEl);
@@ -94,6 +88,7 @@
             if (role === 'member' && ev.status !== 'cancelled') {
               const signUpBtn = document.createElement('button');
               signUpBtn.textContent = 'Sign Up';
+              signUpBtn.className = 'btn btn-primary';
               signUpBtn.addEventListener('click', async () => {
                 signUpBtn.disabled = true;
                 const messageArea = document.getElementById('message-area');
@@ -102,13 +97,16 @@
                   const signupData = await signupRes.json();
                   if (signupRes.ok && signupData.success) {
                     messageArea.textContent = signupData.message || 'You are signed up';
+                    messageArea.className = 'message message-success';
                     loadEvents();
                   } else {
                     messageArea.textContent = signupData.error || signupData.message || 'Error signing up';
+                    messageArea.className = 'message message-error';
                     signUpBtn.disabled = false;
                   }
                 } catch (err) {
                   messageArea.textContent = 'Error signing up';
+                  messageArea.className = 'message message-error';
                   signUpBtn.disabled = false;
                 }
               });

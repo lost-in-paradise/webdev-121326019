@@ -4,23 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>User Management - Club Events</title>
-  <style>
-    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
-    #message-area { margin-bottom: 15px; font-weight: bold; }
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-    th { background: #f5f5f5; }
-    button, a.btn { margin-top: 12px; margin-right: 8px; padding: 8px 16px; cursor: pointer; display: inline-block; text-decoration: none; background: #eee; color: #000; border: 1px solid #ccc; border-radius: 4px; }
-    button:hover, a.btn:hover { background: #ddd; }
-    .btn-save { margin-top: 0; padding: 4px 8px; cursor: pointer; }
-    select { padding: 4px; margin-right: 6px; }
-  </style>
+  <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <p><a id="back-link" href="/events" class="btn">&larr; Back to events</a></p>
-  <h1>User Management</h1>
-  <div id="message-area"></div>
-  <div id="users-container">Loading users...</div>
+  <div class="container">
+    <p><a id="back-link" href="/events" class="btn">&larr; Back to events</a></p>
+    <h1>User Management</h1>
+    <div id="message-area"></div>
+    <div id="users-container">Loading users...</div>
+  </div>
 
   <script>
     async function loadUsers() {
@@ -31,6 +23,7 @@
         const res = await fetch('/api/admin/users');
         if (res.status === 403) {
           messageArea.textContent = 'You do not have permission';
+          messageArea.className = 'message message-error';
           container.textContent = '';
           return;
         }
@@ -38,6 +31,7 @@
         const data = await res.json();
         if (!res.ok || !data.success) {
           messageArea.textContent = data.error || 'Failed to load users.';
+          messageArea.className = 'message message-error';
           container.textContent = '';
           return;
         }
@@ -52,7 +46,11 @@
           return;
         }
 
+        const tableContainer = document.createElement('div');
+        tableContainer.className = 'table-container';
+
         const table = document.createElement('table');
+        table.className = 'responsive-table';
         const thead = document.createElement('thead');
         const headerRow = document.createElement('tr');
 
@@ -80,20 +78,28 @@
           const row = document.createElement('tr');
 
           const tdEmail = document.createElement('td');
+          tdEmail.setAttribute('data-label', 'E-mail');
           tdEmail.textContent = user.email;
           row.appendChild(tdEmail);
 
           const tdRole = document.createElement('td');
+          tdRole.setAttribute('data-label', 'Role');
           tdRole.textContent = user.role;
           row.appendChild(tdRole);
 
           const tdDate = document.createElement('td');
+          tdDate.setAttribute('data-label', 'Created Date');
           tdDate.textContent = new Date(user.created_at).toLocaleString();
           row.appendChild(tdDate);
 
           const tdAction = document.createElement('td');
+          tdAction.setAttribute('data-label', 'Actions');
           if (user.role !== 'admin') {
             const selectEl = document.createElement('select');
+            selectEl.id = `role-select-${user.id}`;
+            selectEl.style.width = 'auto';
+            selectEl.style.display = 'inline-block';
+            selectEl.style.marginRight = 'var(--space-2)';
 
             const optMember = document.createElement('option');
             optMember.value = 'member';
@@ -121,12 +127,15 @@
                 const putData = await putRes.json();
                 if (putRes.ok && putData.success) {
                   messageArea.textContent = putData.message || 'Role updated';
+                  messageArea.className = 'message message-success';
                 } else {
                   messageArea.textContent = putData.error || 'Failed to update role';
+                  messageArea.className = 'message message-error';
                 }
                 loadUsers();
               } catch (err) {
                 messageArea.textContent = 'Error updating role';
+                messageArea.className = 'message message-error';
                 saveBtn.disabled = false;
               }
             });
@@ -140,9 +149,11 @@
         });
 
         table.appendChild(tbody);
-        container.appendChild(table);
+        tableContainer.appendChild(table);
+        container.appendChild(tableContainer);
       } catch (err) {
         messageArea.textContent = 'Error loading users.';
+        messageArea.className = 'message message-error';
         container.textContent = '';
       }
     }
