@@ -17,6 +17,7 @@ See `SPEC.md` for goals, non-goals and acceptance criteria.
 - Coverage:
 - MCP server: npm run --silent mcp
 - Seed test data: npm run seed
+- Coverage: npm run coverage
 
 ## Conventions
 <!-- Folder layout, naming, where business rules live, how errors are returned to the client. -->
