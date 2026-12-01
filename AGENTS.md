@@ -69,7 +69,7 @@ that talks to the database directly is a second, unguarded way into your data: n
 - sending user data to a third-party model
 
 ## Never
-- run `git commit`, `git push` or any other command that changes git history; the user commits manually, so when a step is done, stop and suggest a commit message
+- run `git commit`, `git push`, `git diff`, `git status` or any other command that changes git history; the user commits manually, so when a step is done, stop and suggest a commit message
 - commit secrets, passwords, API keys or an OAuth client secret
 - weaken or delete a test to make it pass
 - lower a coverage threshold or switch off a CI job to make the build green

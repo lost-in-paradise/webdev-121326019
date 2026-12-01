@@ -21,3 +21,21 @@ export async function withTransaction(fn) {
     client.release();
   }
 }
+
+export async function pingDb(timeoutMs = 2500) {
+  let timeoutId;
+  const timeoutPromise = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new Error('Database ping timed out'));
+    }, timeoutMs);
+  });
+
+  try {
+    const queryPromise = pool.query('SELECT 1');
+    await Promise.race([queryPromise, timeoutPromise]);
+    return true;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
