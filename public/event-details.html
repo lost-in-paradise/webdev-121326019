@@ -20,10 +20,34 @@
     <header id="app-header"></header>
     <p><a href="/events" class="btn">&larr; Back to Events</a></p>
     <h1>Event Details</h1>
-    <div id="message-area"></div>
-    <div id="event-container">Loading event details...</div>
+    <div id="message-area" role="status" aria-live="polite"></div>
+    <div id="event-container">
+      <div class="skeleton-placeholder" aria-busy="true">
+        <span class="spinner" aria-hidden="true"></span> Loading event details...
+      </div>
+    </div>
   </div>
   <script>
+    function renderEventNotFound(container) {
+      container.textContent = '';
+      const emptyDiv = document.createElement('div');
+      emptyDiv.className = 'empty-state';
+
+      const p = document.createElement('p');
+      p.textContent = 'This event could not be found.';
+      emptyDiv.appendChild(p);
+
+      const linkP = document.createElement('p');
+      const link = document.createElement('a');
+      link.href = '/events';
+      link.className = 'btn';
+      link.textContent = 'Back to events';
+      linkP.appendChild(link);
+      emptyDiv.appendChild(linkP);
+
+      container.appendChild(emptyDiv);
+    }
+
     async function loadEventDetails() {
       const urlParams = new URLSearchParams(window.location.search);
       const eventId = urlParams.get('id');
@@ -31,7 +55,7 @@
       const messageArea = document.getElementById('message-area');
 
       if (!eventId) {
-        container.textContent = 'No event specified.';
+        renderEventNotFound(container);
         return;
       }
 
@@ -43,161 +67,174 @@
         const res = await apiFetch(`/api/events/${eventId}`);
         const data = await res.json();
 
-        if (data.success && data.event) {
-          const ev = data.event;
-          container.textContent = '';
-
-          const card = document.createElement('div');
-          card.className = 'event-card';
-
-          const titleEl = document.createElement('div');
-          titleEl.className = 'event-title';
-          titleEl.textContent = ev.title;
-
-          const dateEl = document.createElement('div');
-          dateEl.className = 'event-detail';
-          dateEl.textContent = `Date & Time: ${new Date(ev.starts_at).toLocaleString()}`;
-
-          const locEl = document.createElement('div');
-          locEl.className = 'event-detail';
-          locEl.textContent = `Location: ${ev.location}`;
-
-          const descEl = document.createElement('div');
-          descEl.className = 'event-detail';
-          descEl.textContent = `Description: ${ev.description}`;
-
-          const freeEl = document.createElement('div');
-          freeEl.className = 'event-detail';
-          freeEl.textContent = `Free Places: ${ev.free_places}`;
-
-          const regStatusEl = document.createElement('div');
-          regStatusEl.className = 'event-detail';
-          regStatusEl.textContent = ev.is_registered ? 'You are signed up' : 'You are not signed up';
-
-          const statusEl = document.createElement('div');
-          statusEl.className = 'event-detail';
-          if (ev.status === 'cancelled') {
-            statusEl.textContent = 'Status: Cancelled';
-            statusEl.style.color = 'var(--danger)';
-            statusEl.style.fontWeight = 'bold';
-            regStatusEl.style.display = 'none';
+        if (!res.ok || !data.success) {
+          if (res.status === 404 || res.status === 400 || (data && (data.error === 'Event not found' || data.error === 'Invalid event id'))) {
+            renderEventNotFound(container);
+          } else {
+            container.textContent = '';
+            const errDiv = document.createElement('div');
+            errDiv.className = 'message message-error';
+            errDiv.textContent = data.error || 'Could not load event details.';
+            container.appendChild(errDiv);
           }
+          return;
+        }
 
-          card.appendChild(titleEl);
-          card.appendChild(dateEl);
-          card.appendChild(locEl);
-          card.appendChild(descEl);
-          card.appendChild(freeEl);
+        const ev = data.event;
+        container.textContent = '';
+
+        const card = document.createElement('div');
+        card.className = 'event-card';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'event-title';
+        titleEl.textContent = ev.title;
+
+        const dateEl = document.createElement('div');
+        dateEl.className = 'event-detail';
+        dateEl.textContent = `Date & Time: ${new Date(ev.starts_at).toLocaleString()}`;
+
+        const locEl = document.createElement('div');
+        locEl.className = 'event-detail';
+        locEl.textContent = `Location: ${ev.location}`;
+
+        const descEl = document.createElement('div');
+        descEl.className = 'event-detail';
+        descEl.textContent = `Description: ${ev.description}`;
+
+        const freeEl = document.createElement('div');
+        freeEl.className = 'event-detail';
+        freeEl.textContent = `Free Places: ${ev.free_places}`;
+
+        const regStatusEl = document.createElement('div');
+        regStatusEl.className = 'event-detail';
+        regStatusEl.textContent = ev.is_registered ? 'You are signed up' : 'You are not signed up';
+
+        const statusEl = document.createElement('div');
+        statusEl.className = 'event-detail';
+        if (ev.status === 'cancelled') {
+          statusEl.textContent = 'Status: Cancelled';
+          statusEl.style.color = 'var(--danger)';
+          statusEl.style.fontWeight = 'bold';
+          regStatusEl.style.display = 'none';
+        }
+
+        card.appendChild(titleEl);
+        card.appendChild(dateEl);
+        card.appendChild(locEl);
+        card.appendChild(descEl);
+        card.appendChild(freeEl);
+        if (ev.status !== 'cancelled') {
+          card.appendChild(regStatusEl);
+        }
+        if (ev.status === 'cancelled') {
+          card.appendChild(statusEl);
+        }
+
+        if (role === 'member' && ev.status !== 'cancelled') {
+          const actionBtn = document.createElement('button');
+          actionBtn.style.marginRight = 'var(--space-2)';
+          if (ev.is_registered) {
+            actionBtn.textContent = 'Withdraw';
+            actionBtn.className = 'btn btn-danger';
+            actionBtn.addEventListener('click', async () => {
+              actionBtn.disabled = true;
+              try {
+                const delRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'DELETE' });
+                const delData = await delRes.json();
+                if (delRes.ok && delData.success) {
+                  messageArea.textContent = delData.message || 'You have withdrawn';
+                  messageArea.className = 'message message-success';
+                  loadEventDetails();
+                } else {
+                  messageArea.textContent = delData.error || 'Could not withdraw from event.';
+                  messageArea.className = 'message message-error';
+                  actionBtn.disabled = false;
+                }
+              } catch (err) {
+                messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
+                messageArea.className = 'message message-error';
+                actionBtn.disabled = false;
+              }
+            });
+          } else {
+            actionBtn.textContent = 'Sign Up';
+            actionBtn.className = 'btn btn-primary';
+            actionBtn.addEventListener('click', async () => {
+              actionBtn.disabled = true;
+              try {
+                const postRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
+                const postData = await postRes.json();
+                if (postRes.ok && postData.success) {
+                  messageArea.textContent = postData.message || 'You are signed up';
+                  messageArea.className = 'message message-success';
+                  loadEventDetails();
+                } else {
+                  messageArea.textContent = postData.error || 'Could not sign up for event.';
+                  messageArea.className = 'message message-error';
+                  actionBtn.disabled = false;
+                }
+              } catch (err) {
+                messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
+                messageArea.className = 'message message-error';
+                actionBtn.disabled = false;
+              }
+            });
+          }
+          card.appendChild(actionBtn);
+        }
+
+        if (ev.can_manage) {
+          const signupsBtn = document.createElement('a');
+          signupsBtn.className = 'btn';
+          signupsBtn.textContent = 'View sign-ups';
+          signupsBtn.href = `/event-signups?id=${ev.id}`;
+          signupsBtn.style.marginRight = 'var(--space-2)';
+          card.appendChild(signupsBtn);
+
+          const editBtn = document.createElement('a');
+          editBtn.className = 'btn';
+          editBtn.textContent = 'Edit Event';
+          editBtn.href = `/event?id=${ev.id}`;
+          editBtn.style.marginRight = 'var(--space-2)';
+          card.appendChild(editBtn);
+
           if (ev.status !== 'cancelled') {
-            card.appendChild(regStatusEl);
-          }
-          if (ev.status === 'cancelled') {
-            card.appendChild(statusEl);
-          }
-
-          if (role === 'member' && ev.status !== 'cancelled') {
-            const actionBtn = document.createElement('button');
-            actionBtn.style.marginRight = 'var(--space-2)';
-            if (ev.is_registered) {
-              actionBtn.textContent = 'Withdraw';
-              actionBtn.className = 'btn btn-danger';
-              actionBtn.addEventListener('click', async () => {
-                actionBtn.disabled = true;
-                try {
-                  const delRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'DELETE' });
-                  const delData = await delRes.json();
-                  if (delRes.ok && delData.success) {
-                    messageArea.textContent = delData.message || 'You have withdrawn';
-                    messageArea.className = 'message message-success';
-                    loadEventDetails();
-                  } else {
-                    messageArea.textContent = delData.error || 'Error withdrawing';
-                    messageArea.className = 'message message-error';
-                    actionBtn.disabled = false;
-                  }
-                } catch (err) {
-                  messageArea.textContent = 'Error withdrawing';
-                  messageArea.className = 'message message-error';
-                  actionBtn.disabled = false;
-                }
-              });
-            } else {
-              actionBtn.textContent = 'Sign Up';
-              actionBtn.className = 'btn btn-primary';
-              actionBtn.addEventListener('click', async () => {
-                actionBtn.disabled = true;
-                try {
-                  const postRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
-                  const postData = await postRes.json();
-                  if (postRes.ok && postData.success) {
-                    messageArea.textContent = postData.message || 'You are signed up';
-                    messageArea.className = 'message message-success';
-                    loadEventDetails();
-                  } else {
-                    messageArea.textContent = postData.error || 'Error signing up';
-                    messageArea.className = 'message message-error';
-                    actionBtn.disabled = false;
-                  }
-                } catch (err) {
-                  messageArea.textContent = 'Error signing up';
-                  messageArea.className = 'message message-error';
-                  actionBtn.disabled = false;
-                }
-              });
-            }
-            card.appendChild(actionBtn);
-          }
-
-          if (ev.can_manage) {
-            const signupsBtn = document.createElement('a');
-            signupsBtn.className = 'btn';
-            signupsBtn.textContent = 'View sign-ups';
-            signupsBtn.href = `/event-signups?id=${ev.id}`;
-            signupsBtn.style.marginRight = 'var(--space-2)';
-            card.appendChild(signupsBtn);
-
-            const editBtn = document.createElement('a');
-            editBtn.className = 'btn';
-            editBtn.textContent = 'Edit Event';
-            editBtn.href = `/event?id=${ev.id}`;
-            editBtn.style.marginRight = 'var(--space-2)';
-            card.appendChild(editBtn);
-
-            if (ev.status !== 'cancelled') {
-              const cancelBtn = document.createElement('button');
-              cancelBtn.textContent = 'Cancel Event';
-              cancelBtn.className = 'btn btn-danger';
-              cancelBtn.addEventListener('click', async () => {
-                if (!confirm('Are you sure you want to cancel this event?')) return;
-                cancelBtn.disabled = true;
-                try {
-                  const cancelRes = await apiFetch(`/api/events/${ev.id}/cancel`, { method: 'POST' });
-                  const cancelData = await cancelRes.json();
-                  if (cancelRes.ok && cancelData.success) {
-                    messageArea.textContent = 'Event has been cancelled';
-                    messageArea.className = 'message message-success';
-                    loadEventDetails();
-                  } else {
-                    messageArea.textContent = cancelData.error || 'Error cancelling event';
-                    messageArea.className = 'message message-error';
-                    cancelBtn.disabled = false;
-                  }
-                } catch (err) {
-                  messageArea.textContent = 'Error cancelling event';
+            const cancelBtn = document.createElement('button');
+            cancelBtn.textContent = 'Cancel Event';
+            cancelBtn.className = 'btn btn-danger';
+            cancelBtn.addEventListener('click', async () => {
+              if (!confirm('Are you sure you want to cancel this event?')) return;
+              cancelBtn.disabled = true;
+              try {
+                const cancelRes = await apiFetch(`/api/events/${ev.id}/cancel`, { method: 'POST' });
+                const cancelData = await cancelRes.json();
+                if (cancelRes.ok && cancelData.success) {
+                  messageArea.textContent = 'Event has been cancelled';
+                  messageArea.className = 'message message-success';
+                  loadEventDetails();
+                } else {
+                  messageArea.textContent = cancelData.error || 'Could not cancel event.';
                   messageArea.className = 'message message-error';
                   cancelBtn.disabled = false;
                 }
-              });
-              card.appendChild(cancelBtn);
-            }
+              } catch (err) {
+                messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
+                messageArea.className = 'message message-error';
+                cancelBtn.disabled = false;
+              }
+            });
+            card.appendChild(cancelBtn);
           }
-
-          container.appendChild(card);
-        } else {
-          container.textContent = data.error || 'Failed to load event details.';
         }
+
+        container.appendChild(card);
       } catch (err) {
-        container.textContent = 'Error loading event details.';
+        container.textContent = '';
+        const errDiv = document.createElement('div');
+        errDiv.className = 'message message-error';
+        errDiv.textContent = 'Could not reach the server. Check your connection and try again.';
+        container.appendChild(errDiv);
       }
     }
 

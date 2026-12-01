@@ -20,8 +20,12 @@
     <header id="app-header"></header>
     <p><a id="back-link" href="/events" class="btn">&larr; Back to events</a></p>
     <h1>User Management</h1>
-    <div id="message-area"></div>
-    <div id="users-container">Loading users...</div>
+    <div id="message-area" role="status" aria-live="polite"></div>
+    <div id="users-container">
+      <div class="skeleton-placeholder" aria-busy="true">
+        <span class="spinner" aria-hidden="true"></span> Loading users...
+      </div>
+    </div>
   </div>
 
   <script>
@@ -32,17 +36,17 @@
       try {
         const res = await apiFetch('/api/admin/users');
         if (res.status === 403) {
+          container.textContent = '';
           messageArea.textContent = 'You do not have permission';
           messageArea.className = 'message message-error';
-          container.textContent = '';
           return;
         }
 
         const data = await res.json();
         if (!res.ok || !data.success) {
+          container.textContent = '';
           messageArea.textContent = data.error || 'Failed to load users.';
           messageArea.className = 'message message-error';
-          container.textContent = '';
           return;
         }
 
@@ -50,9 +54,18 @@
         const users = data.users || [];
 
         if (users.length === 0) {
-          const emptyP = document.createElement('p');
-          emptyP.textContent = 'No users found.';
-          container.appendChild(emptyP);
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-state';
+
+          const titleP = document.createElement('p');
+          titleP.textContent = 'No users found.';
+          emptyDiv.appendChild(titleP);
+
+          const hintP = document.createElement('p');
+          hintP.textContent = 'New accounts appear here after people sign up.';
+          emptyDiv.appendChild(hintP);
+
+          container.appendChild(emptyDiv);
           return;
         }
 
@@ -145,13 +158,14 @@
                 if (putRes.ok && putData.success) {
                   messageArea.textContent = putData.message || 'Role updated';
                   messageArea.className = 'message message-success';
+                  loadUsers();
                 } else {
                   messageArea.textContent = putData.error || 'Failed to update role';
                   messageArea.className = 'message message-error';
+                  saveBtn.disabled = false;
                 }
-                loadUsers();
               } catch (err) {
-                messageArea.textContent = 'Error updating role';
+                messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
                 messageArea.className = 'message message-error';
                 saveBtn.disabled = false;
               }
@@ -170,9 +184,9 @@
         tableContainer.appendChild(table);
         container.appendChild(tableContainer);
       } catch (err) {
-        messageArea.textContent = 'Error loading users.';
-        messageArea.className = 'message message-error';
         container.textContent = '';
+        messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
+        messageArea.className = 'message message-error';
       }
     }
 

@@ -20,11 +20,35 @@
     <header id="app-header"></header>
     <p><a id="back-link" href="/events" class="btn">&larr; Back to event</a></p>
     <h1>Event Sign-ups</h1>
-    <div id="message-area"></div>
-    <div id="signups-container">Loading sign-ups...</div>
+    <div id="message-area" role="status" aria-live="polite"></div>
+    <div id="signups-container">
+      <div class="skeleton-placeholder" aria-busy="true">
+        <span class="spinner" aria-hidden="true"></span> Loading sign-ups...
+      </div>
+    </div>
   </div>
 
   <script>
+    function renderEventNotFound(container) {
+      container.textContent = '';
+      const emptyDiv = document.createElement('div');
+      emptyDiv.className = 'empty-state';
+
+      const p = document.createElement('p');
+      p.textContent = 'This event could not be found.';
+      emptyDiv.appendChild(p);
+
+      const linkP = document.createElement('p');
+      const link = document.createElement('a');
+      link.href = '/events';
+      link.className = 'btn';
+      link.textContent = 'Back to events';
+      linkP.appendChild(link);
+      emptyDiv.appendChild(linkP);
+
+      container.appendChild(emptyDiv);
+    }
+
     async function loadSignups() {
       const urlParams = new URLSearchParams(window.location.search);
       const eventId = urlParams.get('id');
@@ -33,7 +57,7 @@
       const backLink = document.getElementById('back-link');
 
       if (!eventId) {
-        container.textContent = 'No event specified.';
+        renderEventNotFound(container);
         return;
       }
 
@@ -44,7 +68,15 @@
         const eventData = await eventRes.json();
 
         if (!eventRes.ok || !eventData.success) {
-          container.textContent = eventData.error || 'Failed to load event.';
+          if (eventRes.status === 404 || eventRes.status === 400 || (eventData && (eventData.error === 'Event not found' || eventData.error === 'Invalid event id'))) {
+            renderEventNotFound(container);
+          } else {
+            container.textContent = '';
+            const errDiv = document.createElement('div');
+            errDiv.className = 'message message-error';
+            errDiv.textContent = eventData.error || 'Failed to load event.';
+            container.appendChild(errDiv);
+          }
           return;
         }
 
@@ -56,7 +88,11 @@
         const signupsData = await signupsRes.json();
 
         if (!signupsRes.ok || !signupsData.success) {
-          container.textContent = signupsData.error || 'Failed to load sign-ups.';
+          container.textContent = '';
+          const errDiv = document.createElement('div');
+          errDiv.className = 'message message-error';
+          errDiv.textContent = signupsData.error || 'Failed to load sign-ups.';
+          container.appendChild(errDiv);
           return;
         }
 
@@ -87,9 +123,23 @@
         }
 
         if (signups.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-state';
+
           const emptyMsg = document.createElement('p');
           emptyMsg.textContent = 'No members have signed up for this event yet.';
-          card.appendChild(emptyMsg);
+          emptyDiv.appendChild(emptyMsg);
+
+          const hintMsg = document.createElement('p');
+          hintMsg.textContent = 'Members sign up from the ';
+          const eventLink = document.createElement('a');
+          eventLink.href = `/event-details?id=${eventId}`;
+          eventLink.textContent = 'event page';
+          hintMsg.appendChild(eventLink);
+          hintMsg.appendChild(document.createTextNode('.'));
+          emptyDiv.appendChild(hintMsg);
+
+          card.appendChild(emptyDiv);
         } else {
           const tableContainer = document.createElement('div');
           tableContainer.className = 'table-container';
@@ -148,12 +198,12 @@
                     messageArea.className = 'message message-success';
                     loadSignups();
                   } else {
-                    messageArea.textContent = delData.error || 'Error removing member';
+                    messageArea.textContent = delData.error || 'Could not remove member.';
                     messageArea.className = 'message message-error';
                     removeBtn.disabled = false;
                   }
                 } catch (err) {
-                  messageArea.textContent = 'Error removing member';
+                  messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
                   messageArea.className = 'message message-error';
                   removeBtn.disabled = false;
                 }
@@ -172,7 +222,11 @@
 
         container.appendChild(card);
       } catch (err) {
-        container.textContent = 'Error loading sign-ups.';
+        container.textContent = '';
+        const errDiv = document.createElement('div');
+        errDiv.className = 'message message-error';
+        errDiv.textContent = 'Could not reach the server. Check your connection and try again.';
+        container.appendChild(errDiv);
       }
     }
 

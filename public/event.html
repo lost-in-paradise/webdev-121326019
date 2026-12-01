@@ -19,12 +19,16 @@
   <div class="container">
     <header id="app-header"></header>
     <h1 id="heading-title">Create Event</h1>
-    <div id="message-area"></div>
+    <div id="message-area" role="status" aria-live="polite"></div>
 
     <div id="poster-upload-section" class="form-group" style="display: none;">
       <label for="poster-input">Upload poster</label>
       <input type="file" id="poster-input" accept="image/png, image/jpeg">
-      <div id="poster-status" style="margin-top: var(--space-2); color: var(--text-secondary);"></div>
+      <div id="poster-status" role="status" aria-live="polite" style="margin-top: var(--space-2); color: var(--text-secondary);"></div>
+    </div>
+
+    <div id="edit-loading" class="skeleton-placeholder" aria-busy="true" style="display: none;">
+      <span class="spinner" aria-hidden="true"></span> Loading event details...
     </div>
 
     <form id="event-form">
@@ -140,7 +144,7 @@
           }
         } catch (err) {
           posterStatus.textContent = '';
-          messageArea.textContent = 'Error uploading poster';
+          messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
           messageArea.className = 'message message-error';
         }
       };
@@ -158,10 +162,17 @@
       document.getElementById('submit-btn').textContent = 'Save Changes';
       document.getElementById('cancel-btn').style.display = 'inline-flex';
 
+      const editLoading = document.getElementById('edit-loading');
+      const eventForm = document.getElementById('event-form');
+      editLoading.style.display = 'flex';
+      eventForm.style.display = 'none';
+
       apiFetch(`/api/events/${eventId}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.success && data.event) {
+        .then(async (res) => {
+          const data = await res.json();
+          editLoading.style.display = 'none';
+          if (res.ok && data.success && data.event) {
+            eventForm.style.display = 'block';
             const ev = data.event;
             document.getElementById('title').value = ev.title;
             const startsAt = new Date(ev.starts_at);
@@ -175,19 +186,41 @@
             document.getElementById('capacity').value = ev.capacity;
           } else {
             const msg = document.getElementById('message-area');
-            msg.textContent = data.error || 'Failed to load event for editing';
-            msg.className = 'message message-error';
+            if (res.status === 404 || res.status === 400 || (data && (data.error === 'Event not found' || data.error === 'Invalid event id'))) {
+              msg.textContent = '';
+              const emptyDiv = document.createElement('div');
+              emptyDiv.className = 'empty-state';
+              const p = document.createElement('p');
+              p.textContent = 'This event could not be found.';
+              emptyDiv.appendChild(p);
+
+              const linkP = document.createElement('p');
+              const link = document.createElement('a');
+              link.href = '/events';
+              link.className = 'btn';
+              link.textContent = 'Back to events';
+              linkP.appendChild(link);
+              emptyDiv.appendChild(linkP);
+
+              msg.appendChild(emptyDiv);
+            } else {
+              msg.textContent = data.error || 'Failed to load event for editing';
+              msg.className = 'message message-error';
+            }
           }
         })
         .catch(() => {
+          editLoading.style.display = 'none';
           const msg = document.getElementById('message-area');
-          msg.textContent = 'Error loading event details';
+          msg.textContent = 'Could not reach the server. Check your connection and try again.';
           msg.className = 'message message-error';
         });
     }
 
     document.getElementById('cancel-btn').addEventListener('click', async () => {
       if (!confirm('Are you sure you want to cancel this event?')) return;
+      const cancelBtn = document.getElementById('cancel-btn');
+      cancelBtn.disabled = true;
       const messageArea = document.getElementById('message-area');
       try {
         const res = await apiFetch(`/api/events/${eventId}/cancel`, { method: 'POST' });
@@ -197,18 +230,22 @@
         } else {
           messageArea.textContent = data.error || 'Failed to cancel event';
           messageArea.className = 'message message-error';
+          cancelBtn.disabled = false;
         }
       } catch (err) {
-        messageArea.textContent = 'Error cancelling event';
+        messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
         messageArea.className = 'message message-error';
+        cancelBtn.disabled = false;
       }
     });
 
     document.getElementById('event-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const messageArea = document.getElementById('message-area');
+      const submitBtn = document.getElementById('submit-btn');
       messageArea.textContent = '';
       messageArea.className = 'message';
+      submitBtn.disabled = true;
 
       const title = document.getElementById('title').value;
       const date = document.getElementById('date').value;
@@ -237,10 +274,12 @@
         } else {
           messageArea.textContent = data.error || 'Failed to save event';
           messageArea.className = 'message message-error';
+          submitBtn.disabled = false;
         }
       } catch (err) {
-        messageArea.textContent = 'Error saving event';
+        messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
         messageArea.className = 'message message-error';
+        submitBtn.disabled = false;
       }
     });
   </script>

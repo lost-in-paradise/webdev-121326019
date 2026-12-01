@@ -35,7 +35,13 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = document.getElementById('login-email').value;
   const password = document.getElementById('login-password').value;
+  const submitBtn = document.getElementById('login-form').querySelector('button[type="submit"]');
+  const originalText = submitBtn.textContent;
+
+  errorDiv.textContent = '';
   errorDiv.style.display = 'none';
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Signing in…';
 
   try {
     const res = await (window.apiFetch || fetch)('/api/auth/login', {
@@ -46,13 +52,17 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     const data = await res.json();
     if (res.ok && data.success) {
       window.location.href = data.redirect || '/events';
+      return;
     } else {
-      errorDiv.textContent = data.error || 'Login failed';
+      errorDiv.textContent = data.error || 'Failed to sign in. Please try again.';
       errorDiv.style.display = 'block';
     }
   } catch (err) {
-    errorDiv.textContent = 'An unexpected error occurred';
+    errorDiv.textContent = 'Could not reach the server. Check your connection and try again.';
     errorDiv.style.display = 'block';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalText;
   }
 });
 
@@ -60,7 +70,13 @@ document.getElementById('signup-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = document.getElementById('signup-email').value;
   const password = document.getElementById('signup-password').value;
+  const submitBtn = document.getElementById('signup-form').querySelector('button[type="submit"]');
+  const originalText = submitBtn.textContent;
+
+  errorDiv.textContent = '';
   errorDiv.style.display = 'none';
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Creating account…';
 
   try {
     const res = await (window.apiFetch || fetch)('/api/auth/signup', {
@@ -71,12 +87,16 @@ document.getElementById('signup-form').addEventListener('submit', async (e) => {
     const data = await res.json();
     if (res.ok && data.success) {
       window.location.href = data.redirect || '/events';
+      return;
     } else {
-      errorDiv.textContent = data.error || 'Sign up failed';
+      errorDiv.textContent = data.error || 'Failed to create account. Please try again.';
       errorDiv.style.display = 'block';
     }
   } catch (err) {
-    errorDiv.textContent = 'An unexpected error occurred';
+    errorDiv.textContent = 'Could not reach the server. Check your connection and try again.';
     errorDiv.style.display = 'block';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalText;
   }
 });

@@ -19,9 +19,13 @@
   <div class="container">
     <header id="app-header"></header>
     <h1>Upcoming Events</h1>
-    <div id="message-area"></div>
+    <div id="message-area" role="status" aria-live="polite"></div>
     <div id="organizer-actions" style="margin-bottom: var(--space-4);"></div>
-    <div id="events-container">Loading events...</div>
+    <div id="events-container">
+      <div class="skeleton-placeholder" aria-busy="true">
+        <span class="spinner" aria-hidden="true"></span> Loading events...
+      </div>
+    </div>
   </div>
   <script>
     async function loadEvents() {
@@ -44,82 +48,110 @@
 
         const res = await apiFetch('/api/events');
         const data = await res.json();
-        if (data.success && data.events) {
+        if (!res.ok || !data.success) {
           container.textContent = '';
-          if (data.events.length === 0) {
-            const p = document.createElement('p');
-            p.textContent = 'No upcoming events found.';
-            container.appendChild(p);
-            return;
+          const errDiv = document.createElement('div');
+          errDiv.className = 'message message-error';
+          errDiv.textContent = data.error || 'Could not load events.';
+          container.appendChild(errDiv);
+          return;
+        }
+
+        container.textContent = '';
+        if (!data.events || data.events.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-state';
+
+          const titleP = document.createElement('p');
+          titleP.textContent = 'No upcoming events yet.';
+          emptyDiv.appendChild(titleP);
+
+          const hintP = document.createElement('p');
+          if (role === 'organizer' || role === 'admin') {
+            hintP.textContent = 'You can schedule a new event using the ';
+            const createLink = document.createElement('a');
+            createLink.href = '/event';
+            createLink.textContent = 'Create event';
+            hintP.appendChild(createLink);
+            hintP.appendChild(document.createTextNode(' button.'));
+          } else {
+            hintP.textContent = 'Check back later for new club activities and announcements.';
           }
-          data.events.forEach(ev => {
-            const card = document.createElement('div');
-            card.className = 'event-card';
+          emptyDiv.appendChild(hintP);
 
-            const titleEl = document.createElement('a');
-            titleEl.className = 'event-title';
-            titleEl.textContent = ev.title;
-            titleEl.href = `/event-details?id=${ev.id}`;
+          container.appendChild(emptyDiv);
+          return;
+        }
 
-            const dateEl = document.createElement('div');
-            dateEl.className = 'event-detail';
-            const dateStr = new Date(ev.starts_at).toLocaleString();
-            dateEl.textContent = `Date: ${dateStr}`;
+        data.events.forEach(ev => {
+          const card = document.createElement('div');
+          card.className = 'event-card';
 
-            const freeEl = document.createElement('div');
-            freeEl.className = 'event-detail';
-            freeEl.textContent = `Free Places: ${ev.free_places}`;
+          const titleEl = document.createElement('a');
+          titleEl.className = 'event-title';
+          titleEl.textContent = ev.title;
+          titleEl.href = `/event-details?id=${ev.id}`;
 
-            const statusEl = document.createElement('div');
-            statusEl.className = 'event-detail';
-            if (ev.status === 'cancelled') {
-              statusEl.textContent = 'Status: Cancelled';
-              statusEl.style.color = 'var(--danger)';
-              statusEl.style.fontWeight = 'bold';
-            }
+          const dateEl = document.createElement('div');
+          dateEl.className = 'event-detail';
+          const dateStr = new Date(ev.starts_at).toLocaleString();
+          dateEl.textContent = `Date: ${dateStr}`;
 
-            card.appendChild(titleEl);
-            card.appendChild(dateEl);
-            card.appendChild(freeEl);
-            if (ev.status === 'cancelled') {
-              card.appendChild(statusEl);
-            }
+          const freeEl = document.createElement('div');
+          freeEl.className = 'event-detail';
+          freeEl.textContent = `Free Places: ${ev.free_places}`;
 
-            if (role === 'member' && ev.status !== 'cancelled') {
-              const signUpBtn = document.createElement('button');
-              signUpBtn.textContent = 'Sign Up';
-              signUpBtn.className = 'btn btn-primary';
-              signUpBtn.addEventListener('click', async () => {
-                signUpBtn.disabled = true;
-                const messageArea = document.getElementById('message-area');
-                try {
-                  const signupRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
-                  const signupData = await signupRes.json();
-                  if (signupRes.ok && signupData.success) {
-                    messageArea.textContent = signupData.message || 'You are signed up';
-                    messageArea.className = 'message message-success';
-                    loadEvents();
-                  } else {
-                    messageArea.textContent = signupData.error || signupData.message || 'Error signing up';
-                    messageArea.className = 'message message-error';
-                    signUpBtn.disabled = false;
-                  }
-                } catch (err) {
-                  messageArea.textContent = 'Error signing up';
+          const statusEl = document.createElement('div');
+          statusEl.className = 'event-detail';
+          if (ev.status === 'cancelled') {
+            statusEl.textContent = 'Status: Cancelled';
+            statusEl.style.color = 'var(--danger)';
+            statusEl.style.fontWeight = 'bold';
+          }
+
+          card.appendChild(titleEl);
+          card.appendChild(dateEl);
+          card.appendChild(freeEl);
+          if (ev.status === 'cancelled') {
+            card.appendChild(statusEl);
+          }
+
+          if (role === 'member' && ev.status !== 'cancelled') {
+            const signUpBtn = document.createElement('button');
+            signUpBtn.textContent = 'Sign Up';
+            signUpBtn.className = 'btn btn-primary';
+            signUpBtn.addEventListener('click', async () => {
+              signUpBtn.disabled = true;
+              const messageArea = document.getElementById('message-area');
+              try {
+                const signupRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
+                const signupData = await signupRes.json();
+                if (signupRes.ok && signupData.success) {
+                  messageArea.textContent = signupData.message || 'You are signed up';
+                  messageArea.className = 'message message-success';
+                  loadEvents();
+                } else {
+                  messageArea.textContent = signupData.error || signupData.message || 'Could not sign up for this event.';
                   messageArea.className = 'message message-error';
                   signUpBtn.disabled = false;
                 }
-              });
-              card.appendChild(signUpBtn);
-            }
+              } catch (err) {
+                messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
+                messageArea.className = 'message message-error';
+                signUpBtn.disabled = false;
+              }
+            });
+            card.appendChild(signUpBtn);
+          }
 
-            container.appendChild(card);
-          });
-        } else {
-          container.textContent = 'Failed to load events.';
-        }
+          container.appendChild(card);
+        });
       } catch (err) {
-        container.textContent = 'Error loading events.';
+        container.textContent = '';
+        const errDiv = document.createElement('div');
+        errDiv.className = 'message message-error';
+        errDiv.textContent = 'Could not reach the server. Check your connection and try again.';
+        container.appendChild(errDiv);
       }
     }
 
