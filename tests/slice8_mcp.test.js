@@ -106,21 +106,18 @@ test('AC-46: calling list_upcoming_events returns the same events, in the same o
   }
 });
 
-test('AC-47: calling list_event_registrations as organizer or admin returns email and sign-up date, no password hash', async () => {
+test('AC-47: calling list_event_registrations as the event\'s organizer returns email and sign-up date, no password hash', async () => {
   const orgEmail = 'ac47_org@example.com';
-  const adminEmail = 'ac47_admin@example.com';
   const mem1Email = 'ac47_mem1@example.com';
   const mem2Email = 'ac47_mem2@example.com';
   const passwordHash = await bcryptjs.hash('supersecretpassword', 10);
   let eventId;
   try {
     const orgRes = await pool.query("INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'organizer') RETURNING id", [orgEmail, passwordHash]);
-    const adminRes = await pool.query("INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'admin') RETURNING id", [adminEmail, passwordHash]);
     const mem1Res = await pool.query("INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'member') RETURNING id", [mem1Email, passwordHash]);
     const mem2Res = await pool.query("INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'member') RETURNING id", [mem2Email, passwordHash]);
 
     const orgId = orgRes.rows[0].id;
-    const adminId = adminRes.rows[0].id;
     const mem1Id = mem1Res.rows[0].id;
     const mem2Id = mem2Res.rows[0].id;
 
@@ -142,19 +139,9 @@ test('AC-47: calling list_event_registrations as organizer or admin returns emai
     assert.ok(!resOrg.text.includes(passwordHash));
     assert.ok(!resOrg.text.includes('supersecretpassword'));
     assert.ok(!resOrg.text.includes('password_hash'));
-
-    // Test as Admin
-    const resAdmin = await list_event_registrations(adminId, { event_id: eventId });
-    assert.strictEqual(resAdmin.isError, false);
-    assert.ok(resAdmin.text.includes(mem1Email));
-    assert.ok(resAdmin.text.includes(mem2Email));
-    assert.ok(!resAdmin.text.includes(passwordHash));
-    assert.ok(!resAdmin.text.includes('supersecretpassword'));
-    assert.ok(!resAdmin.text.includes('password_hash'));
   } finally {
     if (eventId) await deleteEventById(eventId);
     await deleteUserByEmail(orgEmail);
-    await deleteUserByEmail(adminEmail);
     await deleteUserByEmail(mem1Email);
     await deleteUserByEmail(mem2Email);
   }

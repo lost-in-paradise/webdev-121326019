@@ -61,11 +61,11 @@ Club events.
 
 | Tool | What it does | Who may call it |
 | --- | --- | --- |
-| get_event | Return the title and description of one event by its id. Use it when asked what an event covers. | organizers, members, the admin |
-| list_upcoming_events | Return a list with a title, date, time, location and number of free places for the upcoming events, soonest first. Use it when asked for upcoming events. | organizers, members, the admin|
-| list_event_registrations | Return the e-mail and sign-up date of every member registered for an event, by event id. Use it when asked who has signed up for an event. | the event's organizer or the admin |
+| get_event | Return the title and description of one event by its id. Use it when asked what an event covers. | organizers, members |
+| list_upcoming_events | Return a list with a title, date, time, location and number of free places for the upcoming events, soonest first. Use it when asked for upcoming events. | organizers, members|
+| list_event_registrations | Return the e-mail and sign-up date of every member registered for an event, by event id. Use it when asked who has signed up for an event. | the event's organizer |
 
-The MCP server is `src/mcp/server.js` (run with `npm run mcp:club`, over stdio). It acts as one user, set by `MCP_USER_EMAIL` in `.env`; it looks that user up and passes their id to the same service functions the HTTP API calls, so the same permission rules apply.
+The MCP server is `src/mcp/server.js` (run with `npm run mcp:club`, over stdio). It acts as one user through a plain session token, `MCP_TOKEN` in `.env`. A token is created with `npm run mcp:token -- <email>`, shown once, and stored only as a SHA-256 hash in `mcp_tokens`. The server finds the token's owner and passes their id to the same service functions the HTTP API calls, so the same permission rules apply. It never acts as the admin: an admin token stops the server.
 
 ## UI
 <!-- Stack, and the three or more screens. The graded checklist lives in docs/UI.md. -->
@@ -155,7 +155,7 @@ One request traced through the layers: a member clicks **Sign Up** on `/event-de
 - [AC-44] Calling `get_event` with the id of an existing event returns its title and description, and no rows change.
 - [AC-45] Calling `get_event` with an id that does not exist returns "Event not found".
 - [AC-46] Calling `list_upcoming_events` returns the same events, in the same order and with the same free places, as `/events`.
-- [AC-47] Calling `list_event_registrations` as the event's organizer or the admin returns the e-mail and sign-up date of every member with a `registrations` row for that event, and no password hash.
+- [AC-47] Calling `list_event_registrations` as the event's organizer returns the e-mail and sign-up date of every member with a `registrations` row for that event, and no password hash.
 - [AC-48] Calling `list_event_registrations` as a member or as an organizer who does not own the event returns "You do not have permission", and no rows change.
 
 ### Slice 9: reading an event poster
@@ -166,6 +166,14 @@ One request traced through the layers: a member clicks **Sign Up** on `/event-de
 - [AC-53] When the model answers with something that is not valid JSON, the organizer sees "Could not read the poster. Please type the details", and no new row appears in `events`.
 - [AC-54] A member who tries to upload a poster sees "You do not have permission", and the model is not called.
 - [AC-55] An organizer who uploads a file that is not a PNG or JPEG, or is larger than 4 MB, sees "Upload a PNG or JPEG image under 4 MB", and the model is not called.
+
+### Slice 10: the MCP server acts through a token
+- [AC-56] Running `npm run mcp:token -- <email>` for an organizer or member prints a new token once, and one new row with that user's id and the token's hash (not the token itself) appears in `mcp_tokens`.
+- [AC-57] Running `npm run mcp:token -- <email>` for the admin or for an e-mail that does not exist prints an error, and no row appears in `mcp_tokens`.
+- [AC-58] The MCP server started with an organizer's token answers `tools/list` with the three tools, and its tool calls act with that organizer's permissions.
+- [AC-59] The MCP server started with a missing or unknown `MCP_TOKEN` stops with "Invalid MCP token", and no tool can be called.
+- [AC-60] The MCP server started with a token that belongs to the admin stops with "The MCP server cannot act as the admin", and no tool can be called.
+
 
 ## Traceability
 <!-- Filled in from Exercise 3 onward: each AC id, and the test that names it. -->
@@ -216,6 +224,11 @@ The plan followed the spec closely this time. Its tests would have compared the 
 The spec did not say how the MCP server knows who is calling; I added `MCP_USER_EMAIL` to the spec. The plan missed that dotenv prints a line to stdout, which would break the MCP protocol; I had it silenced with `DOTENV_CONFIG_QUIET=true` in the `mcp:club` script. The first plan's tests only checked formatting; I had AC-46 compare with `getUpcomingEvents()`, AC-47 test both the organizer and the admin, and AC-48 test both a member and another organizer.
 
 ### Slice 9
-**Passed:** All criteria from Slice 9 have passed `npm test`: 60 passed. 
+**Passed:** All criteria from Slice 9 have passed `npm test`: 60 passed.
 **What the agent missed, and what I did about it:**
 The spec first left it open whether the admin can use the poster feature; I decided yes and changed AC-49 and AC-54. The plan's timeout test used a stub that ignored the abort signal and could hang; I had the stub listen to the signal. It did not check the file size in the browser, so a large photo would hit the 6 MB body limit with an unclear error; I had a check added before upload. It also passed the model's fields through without checking them; I had non-strings and invalid dates turned into empty fields. In the browser test the poster always showed the fallback note: Gemini 2.5 Flash is no longer available to new users, so I switched the model to `gemini-3.8-flash`.
+
+### Slice 10
+**Passed:** All criteria from Slice 10 have passed `npm test`: 65 passed. `npm run coverage` reports 87% of lines in `src/`.
+**What the agent missed, and what I did about it:**
+The course requirement says the MCP server acts as one user through a session token and never as the admin, which our e-mail setting did not meet; I added Slice 10 and changed AC-47. The first test file imported a data function that does not exist and used snake_case keys for `createEvent`; I had both fixed. Its "missing token" test would have picked up my real token from `.env`; I had it pass an empty token instead. 

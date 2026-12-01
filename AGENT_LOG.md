@@ -82,3 +82,10 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Checkpoints: plan reviewed; step 1 committed at 60 passing; step 2 UI committed after a browser test.
 - Went wrong: timeout stub ignored the abort signal, no size check in the browser, model fields not validated (all fixed before writing); gemini-2.5-flash returned 404 for new users, found with a manual API call.
 - Changed by hand: added GEMINI_API_KEY and GEMINI_MODEL to .env.
+
+## 2026-12-01 · slice 10 creation
+- Goal: the MCP server acts through a hashed per-user token and never as the admin (AC-56 to 60); coverage command with an 80% gate.
+- Delegated: plan, migration 003, tokens data and service, mcp:token script, server change, tests with child processes.
+- Checkpoints: plan reviewed; test file rejected twice before writing; ran migration 003 myself; 65 passing, coverage 87%.
+- Went wrong: wrong import, snake_case keys, missing-token test reading .env, server killed in tests so coverage was 13%; exit on stdin close first ignored pending requests (all fixed before approving).
+- Changed by hand: coverage script in package.json, MCP_TOKEN in .env.

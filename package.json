@@ -7,6 +7,7 @@
     "start": "node src/server.js",
     "mcp": "node mcp-server/server.js",
     "mcp:club": "DOTENV_CONFIG_QUIET=true node src/mcp/server.js",
+    "mcp:token": "DOTENV_CONFIG_QUIET=true node scripts/mcp-token.js",
     "seed": "node scripts/seed.js",
     "migrate": "node scripts/migrate.js",
     "test": "node --test --test-concurrency=1",

@@ -2,18 +2,15 @@ import dotenv from 'dotenv';
 dotenv.config({ quiet: true });
 
 import readline from 'node:readline';
-import { findUserByEmail } from '../data/users.js';
+import { userForMcpToken } from '../services/mcpTokens.js';
 import { get_event, list_upcoming_events, list_event_registrations } from './tools.js';
 
-const email = process.env.MCP_USER_EMAIL;
-if (!email) {
-  console.error('Error: MCP_USER_EMAIL environment variable is not set.');
-  process.exit(1);
-}
-
-const user = await findUserByEmail(email);
-if (!user) {
-  console.error(`Error: User with email "${email}" not found.`);
+const token = process.env.MCP_TOKEN;
+let user;
+try {
+  user = await userForMcpToken(token);
+} catch (err) {
+  console.error(err.message);
   process.exit(1);
 }
 
@@ -106,15 +103,31 @@ async function handle(msg) {
   return null;
 }
 
+let pending = 0;
+let closed = false;
+
 const lines = readline.createInterface({ input: process.stdin });
 
 lines.on('line', async (line) => {
+  if (!line.trim()) return;
+  pending++;
   try {
-    if (!line.trim()) return;
     const msg = JSON.parse(line);
     const reply = await handle(msg);
     if (reply) send(reply);
   } catch (err) {
     console.error('Error processing JSON-RPC message:', err);
+  } finally {
+    pending--;
+    if (closed && pending === 0) {
+      process.exit(0);
+    }
+  }
+});
+
+lines.on('close', () => {
+  closed = true;
+  if (pending === 0) {
+    process.exit(0);
   }
 });
