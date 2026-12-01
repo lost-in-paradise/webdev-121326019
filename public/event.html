@@ -4,10 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title id="page-title">Create Event - Club Events</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark' || theme === 'light') {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js"></script>
 </head>
 <body>
   <div class="container">
+    <header id="app-header"></header>
     <h1 id="heading-title">Create Event</h1>
     <div id="message-area"></div>
 
@@ -53,10 +63,10 @@
     const eventId = urlParams.get('id');
 
     // Check user role: show "Upload poster" only for organizers and the admin
-    fetch('/api/me')
+    apiFetch('/api/me')
       .then(res => res.json())
       .then(data => {
-        const role = data.success && data.user ? data.user.role : (data.role || null);
+        const role = (data.user && data.user.role) || data.role || null;
         if (role === 'organizer' || role === 'admin') {
           document.getElementById('poster-upload-section').style.display = 'block';
         }
@@ -92,7 +102,7 @@
           const base64Data = base64Index !== -1 ? resultStr.slice(base64Index + 1) : resultStr;
           const mimeType = file.type;
 
-          const res = await fetch('/api/events/poster', {
+          const res = await apiFetch('/api/events/poster', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ image: base64Data, mimeType })
@@ -148,7 +158,7 @@
       document.getElementById('submit-btn').textContent = 'Save Changes';
       document.getElementById('cancel-btn').style.display = 'inline-flex';
 
-      fetch(`/api/events/${eventId}`)
+      apiFetch(`/api/events/${eventId}`)
         .then(res => res.json())
         .then(data => {
           if (data.success && data.event) {
@@ -180,7 +190,7 @@
       if (!confirm('Are you sure you want to cancel this event?')) return;
       const messageArea = document.getElementById('message-area');
       try {
-        const res = await fetch(`/api/events/${eventId}/cancel`, { method: 'POST' });
+        const res = await apiFetch(`/api/events/${eventId}/cancel`, { method: 'POST' });
         const data = await res.json();
         if (res.ok && data.success) {
           window.location.href = `/event-details?id=${eventId}`;
@@ -216,7 +226,7 @@
       const endpoint = eventId ? `/api/events/${eventId}` : '/api/events';
 
       try {
-        const res = await fetch(endpoint, {
+        const res = await apiFetch(endpoint, {
           method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title, starts_at, location, description, capacity: Number(capacity) })

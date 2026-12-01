@@ -5,7 +5,8 @@ const errorDiv = document.getElementById('error-message');
 const errorMap = {
   unverified: 'Your Google address is not verified.',
   google_failed: 'Google authentication failed',
-  invalid_state: 'Invalid authentication state'
+  invalid_state: 'Invalid authentication state',
+  session_expired: 'Your session has expired. Please sign in again.'
 };
 const urlParams = new URLSearchParams(window.location.search);
 const errorCode = urlParams.get('error');
@@ -37,7 +38,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   errorDiv.style.display = 'none';
 
   try {
-    const res = await fetch('/api/auth/login', {
+    const res = await (window.apiFetch || fetch)('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
@@ -62,7 +63,7 @@ document.getElementById('signup-form').addEventListener('submit', async (e) => {
   errorDiv.style.display = 'none';
 
   try {
-    const res = await fetch('/api/auth/signup', {
+    const res = await (window.apiFetch || fetch)('/api/auth/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })

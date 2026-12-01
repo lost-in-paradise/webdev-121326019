@@ -4,11 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign In / Sign Up - Club Events</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark' || theme === 'light') {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js"></script>
 </head>
 <body>
   <div class="container login-container">
-    <h1>Club Events</h1>
+    <div class="login-header">
+      <h1>Club Events</h1>
+      <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Switch theme"></button>
+    </div>
     <div id="error-message" class="error" style="display: none;"></div>
     
     <div class="form-section" id="signin-section">

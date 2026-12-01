@@ -4,23 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Events - Club Events</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark' || theme === 'light') {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js"></script>
 </head>
 <body>
   <div class="container">
+    <header id="app-header"></header>
     <h1>Upcoming Events</h1>
     <div id="message-area"></div>
     <div id="organizer-actions" style="margin-bottom: var(--space-4);"></div>
     <div id="events-container">Loading events...</div>
-    <button id="logout-btn" style="margin-top: var(--space-5);">Log Out</button>
   </div>
   <script>
     async function loadEvents() {
       const container = document.getElementById('events-container');
       try {
-        const meRes = await fetch('/api/me');
+        const meRes = await apiFetch('/api/me');
         const meData = await meRes.json();
-        const role = meData.success && meData.user ? meData.user.role : (meData.role || null);
+        const role = (meData.user && meData.user.role) || meData.role || null;
 
         const organizerActions = document.getElementById('organizer-actions');
         organizerActions.textContent = '';
@@ -33,16 +42,7 @@
           organizerActions.appendChild(createBtn);
         }
 
-        if (role === 'admin') {
-          const usersLink = document.createElement('a');
-          usersLink.id = 'users-link';
-          usersLink.href = '/admin/users';
-          usersLink.textContent = 'Users';
-          usersLink.className = 'btn';
-          organizerActions.appendChild(usersLink);
-        }
-
-        const res = await fetch('/api/events');
+        const res = await apiFetch('/api/events');
         const data = await res.json();
         if (data.success && data.events) {
           container.textContent = '';
@@ -93,7 +93,7 @@
                 signUpBtn.disabled = true;
                 const messageArea = document.getElementById('message-area');
                 try {
-                  const signupRes = await fetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
+                  const signupRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
                   const signupData = await signupRes.json();
                   if (signupRes.ok && signupData.success) {
                     messageArea.textContent = signupData.message || 'You are signed up';
@@ -124,14 +124,6 @@
     }
 
     loadEvents();
-
-    document.getElementById('logout-btn').addEventListener('click', async () => {
-      const res = await fetch('/api/auth/logout', { method: 'POST' });
-      const data = await res.json();
-      if (data.redirect) {
-        window.location.href = data.redirect;
-      }
-    });
   </script>
 </body>
 </html>

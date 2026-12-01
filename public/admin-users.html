@@ -4,10 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>User Management - Club Events</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark' || theme === 'light') {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js"></script>
 </head>
 <body>
   <div class="container">
+    <header id="app-header"></header>
     <p><a id="back-link" href="/events" class="btn">&larr; Back to events</a></p>
     <h1>User Management</h1>
     <div id="message-area"></div>
@@ -20,7 +30,7 @@
       const messageArea = document.getElementById('message-area');
 
       try {
-        const res = await fetch('/api/admin/users');
+        const res = await apiFetch('/api/admin/users');
         if (res.status === 403) {
           messageArea.textContent = 'You do not have permission';
           messageArea.className = 'message message-error';
@@ -95,8 +105,15 @@
           const tdAction = document.createElement('td');
           tdAction.setAttribute('data-label', 'Actions');
           if (user.role !== 'admin') {
+            const selectId = `role-select-${user.id}`;
+
+            const labelEl = document.createElement('label');
+            labelEl.className = 'sr-only';
+            labelEl.htmlFor = selectId;
+            labelEl.textContent = `Role for ${user.email}`;
+
             const selectEl = document.createElement('select');
-            selectEl.id = `role-select-${user.id}`;
+            selectEl.id = selectId;
             selectEl.style.width = 'auto';
             selectEl.style.display = 'inline-block';
             selectEl.style.marginRight = 'var(--space-2)';
@@ -119,7 +136,7 @@
             saveBtn.addEventListener('click', async () => {
               saveBtn.disabled = true;
               try {
-                const putRes = await fetch(`/api/admin/users/${user.id}/role`, {
+                const putRes = await apiFetch(`/api/admin/users/${user.id}/role`, {
                   method: 'PUT',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ role: selectEl.value })
@@ -140,6 +157,7 @@
               }
             });
 
+            tdAction.appendChild(labelEl);
             tdAction.appendChild(selectEl);
             tdAction.appendChild(saveBtn);
           }

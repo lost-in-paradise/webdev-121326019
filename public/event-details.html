@@ -4,10 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Event Details - Club Events</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark' || theme === 'light') {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js"></script>
 </head>
 <body>
   <div class="container">
+    <header id="app-header"></header>
     <p><a href="/events" class="btn">&larr; Back to Events</a></p>
     <h1>Event Details</h1>
     <div id="message-area"></div>
@@ -26,11 +36,11 @@
       }
 
       try {
-        const meRes = await fetch('/api/me');
+        const meRes = await apiFetch('/api/me');
         const meData = await meRes.json();
-        const role = meData.success && meData.user ? meData.user.role : null;
+        const role = (meData.user && meData.user.role) || meData.role || null;
 
-        const res = await fetch(`/api/events/${eventId}`);
+        const res = await apiFetch(`/api/events/${eventId}`);
         const data = await res.json();
 
         if (data.success && data.event) {
@@ -94,7 +104,7 @@
               actionBtn.addEventListener('click', async () => {
                 actionBtn.disabled = true;
                 try {
-                  const delRes = await fetch(`/api/events/${ev.id}/signup`, { method: 'DELETE' });
+                  const delRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'DELETE' });
                   const delData = await delRes.json();
                   if (delRes.ok && delData.success) {
                     messageArea.textContent = delData.message || 'You have withdrawn';
@@ -117,7 +127,7 @@
               actionBtn.addEventListener('click', async () => {
                 actionBtn.disabled = true;
                 try {
-                  const postRes = await fetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
+                  const postRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
                   const postData = await postRes.json();
                   if (postRes.ok && postData.success) {
                     messageArea.textContent = postData.message || 'You are signed up';
@@ -161,7 +171,7 @@
                 if (!confirm('Are you sure you want to cancel this event?')) return;
                 cancelBtn.disabled = true;
                 try {
-                  const cancelRes = await fetch(`/api/events/${ev.id}/cancel`, { method: 'POST' });
+                  const cancelRes = await apiFetch(`/api/events/${ev.id}/cancel`, { method: 'POST' });
                   const cancelData = await cancelRes.json();
                   if (cancelRes.ok && cancelData.success) {
                     messageArea.textContent = 'Event has been cancelled';

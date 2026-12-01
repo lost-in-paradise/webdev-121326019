@@ -4,10 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Event Sign-ups - Club Events</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark' || theme === 'light') {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js"></script>
 </head>
 <body>
   <div class="container">
+    <header id="app-header"></header>
     <p><a id="back-link" href="/events" class="btn">&larr; Back to event</a></p>
     <h1>Event Sign-ups</h1>
     <div id="message-area"></div>
@@ -30,7 +40,7 @@
       backLink.href = `/event-details?id=${eventId}`;
 
       try {
-        const eventRes = await fetch(`/api/events/${eventId}`);
+        const eventRes = await apiFetch(`/api/events/${eventId}`);
         const eventData = await eventRes.json();
 
         if (!eventRes.ok || !eventData.success) {
@@ -42,7 +52,7 @@
         const isCancelled = event.status === 'cancelled';
         const hasStarted = new Date(event.starts_at) <= new Date();
 
-        const signupsRes = await fetch(`/api/events/${eventId}/signups`);
+        const signupsRes = await apiFetch(`/api/events/${eventId}/signups`);
         const signupsData = await signupsRes.json();
 
         if (!signupsRes.ok || !signupsData.success) {
@@ -131,7 +141,7 @@
                 if (!confirm(`Are you sure you want to remove ${signup.email}?`)) return;
                 removeBtn.disabled = true;
                 try {
-                  const delRes = await fetch(`/api/events/${eventId}/signups/${signup.user_id}`, { method: 'DELETE' });
+                  const delRes = await apiFetch(`/api/events/${eventId}/signups/${signup.user_id}`, { method: 'DELETE' });
                   const delData = await delRes.json();
                   if (delRes.ok && delData.success) {
                     messageArea.textContent = delData.message || 'Member removed';
