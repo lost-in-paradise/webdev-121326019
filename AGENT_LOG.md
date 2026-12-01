@@ -89,3 +89,10 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Checkpoints: plan reviewed; test file rejected twice before writing; ran migration 003 myself; 65 passing, coverage 87%.
 - Went wrong: wrong import, snake_case keys, missing-token test reading .env, server killed in tests so coverage was 13%; exit on stdin close first ignored pending requests (all fixed before approving).
 - Changed by hand: coverage script in package.json, MCP_TOKEN in .env.
+
+## 2026-12-01 · UI polish (steps 1–4)
+- Goal: meet docs/UI.md — design tokens, dark mode, header, the four states on every screen, keyboard and focus, the poster feature states.
+- Delegated: shared stylesheet, app.js (header, theme toggle, apiFetch), the four states, poster thinking/failure/suggestion badges (Gemini, several sessions).
+- Checkpoints: each step planned, reviewed file by file, 65 tests passing, committed separately; checked in the browser at 380/768/1280 and in both themes.
+- Went wrong: low-contrast Google button colour; header e-mail read from the wrong /api/me shape; theme toggle ignored the system dark setting; 401 message would be overwritten; dark theme mixed two colour families (switched to a soft slate palette).
+- Changed by hand: chose the dark palette and the round icon toggle.

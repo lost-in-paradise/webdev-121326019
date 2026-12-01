@@ -66,20 +66,46 @@
     const urlParams = new URLSearchParams(window.location.search);
     const eventId = urlParams.get('id');
 
+    // Helper functions for poster suggestions
+    function clearPosterSuggestions() {
+      document.querySelectorAll('.poster-suggestion-badge').forEach(el => el.remove());
+      document.querySelectorAll('.input-suggested').forEach(el => el.classList.remove('input-suggested'));
+    }
+
+    function markFieldSuggested(inputEl) {
+      if (!inputEl) return;
+      inputEl.classList.add('input-suggested');
+      const badge = document.createElement('span');
+      badge.className = 'poster-suggestion-badge';
+      badge.textContent = 'Suggested from poster – please check';
+      inputEl.parentNode.insertBefore(badge, inputEl.nextSibling);
+
+      const onInput = () => {
+        inputEl.classList.remove('input-suggested');
+        badge.remove();
+        inputEl.removeEventListener('input', onInput);
+      };
+      inputEl.addEventListener('input', onInput);
+    }
+
     // Check user role: show "Upload poster" only for organizers and the admin
     apiFetch('/api/me')
       .then(res => res.json())
       .then(data => {
         const role = (data.user && data.user.role) || data.role || null;
         if (role === 'organizer' || role === 'admin') {
-          document.getElementById('poster-upload-section').style.display = 'block';
+          const sec = document.getElementById('poster-upload-section');
+          if (sec && !sec.dataset.hidden) {
+            sec.style.display = 'block';
+          }
         }
       })
       .catch(() => {});
 
     // Poster file selection handler
     document.getElementById('poster-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
+      const fileInput = e.target;
+      const file = fileInput.files[0];
       if (!file) return;
 
       const messageArea = document.getElementById('message-area');
@@ -92,11 +118,21 @@
       if (!allowedTypes.includes(file.type) || file.size > 4 * 1024 * 1024) {
         messageArea.textContent = 'Upload a PNG or JPEG image under 4 MB';
         messageArea.className = 'message message-error';
-        e.target.value = '';
+        fileInput.value = '';
         return;
       }
 
-      posterStatus.textContent = 'Reading poster...';
+      // First remove all old badges and suggested classes
+      clearPosterSuggestions();
+
+      // Thinking state: disable input and show spinner + "Reading poster…"
+      fileInput.disabled = true;
+      posterStatus.textContent = '';
+      const spinner = document.createElement('span');
+      spinner.className = 'spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      posterStatus.appendChild(spinner);
+      posterStatus.appendChild(document.createTextNode('Reading poster…'));
 
       const reader = new FileReader();
       reader.onload = async () => {
@@ -120,8 +156,19 @@
             return;
           }
 
+          if (data.note) {
+            // Failure fallback: show note, do not overwrite user-typed values, keep Save working
+            messageArea.textContent = data.note;
+            messageArea.className = 'message message-info';
+            return;
+          }
+
+          let filledAny = false;
           if (data.title) {
-            document.getElementById('title').value = data.title;
+            const titleInput = document.getElementById('title');
+            titleInput.value = data.title;
+            markFieldSuggested(titleInput);
+            filledAny = true;
           }
           if (data.starts_at) {
             const startsAt = new Date(data.starts_at);
@@ -129,26 +176,35 @@
               const year = startsAt.getFullYear();
               const month = String(startsAt.getMonth() + 1).padStart(2, '0');
               const day = String(startsAt.getDate()).padStart(2, '0');
-              document.getElementById('date').value = `${year}-${month}-${day}`;
-              document.getElementById('time').value = startsAt.toTimeString().slice(0, 5);
+              const dateInput = document.getElementById('date');
+              const timeInput = document.getElementById('time');
+              dateInput.value = `${year}-${month}-${day}`;
+              timeInput.value = startsAt.toTimeString().slice(0, 5);
+              markFieldSuggested(dateInput);
+              markFieldSuggested(timeInput);
+              filledAny = true;
             }
           }
           if (data.location) {
-            document.getElementById('location').value = data.location;
+            const locInput = document.getElementById('location');
+            locInput.value = data.location;
+            markFieldSuggested(locInput);
+            filledAny = true;
           }
-          if (data.note) {
-            messageArea.textContent = data.note;
-            messageArea.className = 'message message-info';
-          } else if (data.title || data.starts_at || data.location) {
-            posterStatus.textContent = 'Poster details suggested. Please review and save.';
+
+          if (filledAny) {
+            posterStatus.textContent = 'Details suggested from the poster. Check them before saving.';
           }
         } catch (err) {
           posterStatus.textContent = '';
           messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
           messageArea.className = 'message message-error';
+        } finally {
+          fileInput.disabled = false;
         }
       };
       reader.onerror = () => {
+        fileInput.disabled = false;
         posterStatus.textContent = '';
         messageArea.textContent = 'Error reading file';
         messageArea.className = 'message message-error';
@@ -185,6 +241,11 @@
             document.getElementById('description').value = ev.description;
             document.getElementById('capacity').value = ev.capacity;
           } else {
+            const posterUploadSec = document.getElementById('poster-upload-section');
+            if (posterUploadSec) {
+              posterUploadSec.dataset.hidden = 'true';
+              posterUploadSec.style.display = 'none';
+            }
             const msg = document.getElementById('message-area');
             if (res.status === 404 || res.status === 400 || (data && (data.error === 'Event not found' || data.error === 'Invalid event id'))) {
               msg.textContent = '';
@@ -211,6 +272,11 @@
         })
         .catch(() => {
           editLoading.style.display = 'none';
+          const posterUploadSec = document.getElementById('poster-upload-section');
+          if (posterUploadSec) {
+            posterUploadSec.dataset.hidden = 'true';
+            posterUploadSec.style.display = 'none';
+          }
           const msg = document.getElementById('message-area');
           msg.textContent = 'Could not reach the server. Check your connection and try again.';
           msg.className = 'message message-error';
