@@ -75,16 +75,9 @@ export async function signUpForEvent(userId, eventId) {
       throw new Error('This event is full');
     }
 
-    // 6. Insert registration with unique constraint handling (23505 -> 409)
-    try {
-      const registration = await createRegistrationWithClient(client, userId, eventId);
-      return registration;
-    } catch (err) {
-      if (err.code === '23505') {
-        throw new Error('You are already signed up');
-      }
-      throw err;
-    }
+    // 6. Insert registration
+    const registration = await createRegistrationWithClient(client, userId, eventId);
+    return registration;
   });
 }
 

@@ -9,6 +9,23 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: club_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/club_test
+      SESSION_SECRET: ci-only-not-a-real-secret
     steps:
       - uses: actions/checkout@v4
 
@@ -23,6 +40,8 @@ jobs:
         if: hashFiles('package.json') != ''
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run migrate
+          npm run seed
           npm test
 
       - name: Set up Python
@@ -68,6 +87,23 @@ jobs:
   # cannot find the code somebody looked at badly.
   coverage:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: club_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/club_test
+      SESSION_SECRET: ci-only-not-a-real-secret
     steps:
       - uses: actions/checkout@v4
 
@@ -81,6 +117,8 @@ jobs:
         if: hashFiles('package.json') != ''
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run migrate
+          npm run seed
           # Your own script wins, if you have one: a project on Vitest or Jest is not wrong.
           if node -e "process.exit(require('./package.json').scripts?.coverage ? 0 : 1)"; then
             npm run coverage
