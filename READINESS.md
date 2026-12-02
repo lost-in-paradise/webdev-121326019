@@ -61,18 +61,24 @@ How I checked: ran each case on 2026-12-02 (wrong `DATABASE_URL` in Docker, Rend
    How I checked: `session()` in `src/app.js` has no `store`.
 4. The free Render instance sleeps after 15 minutes; the first visit is slow.
    How I checked: the first request after a break took much longer than the next.
-5. No limit on poster uploads; prepaid Gemini credits can run out.
-   How I checked: my credits ran out once (402).
+5. No limit on how many posters a user can upload; each upload is a paid model call, so many uploads could use up the Gemini credits.
+   How I checked: `grep` in the poster route and service finds only the 4 MB size limit, nothing that counts uploads.
 6. Google sign-in has `state` but no PKCE.
    How I checked: no `code_challenge` in `getGoogleAuthUrl`.
 7. When the database is down, users see "Internal server error".
    How I checked: the database drill in section 3.
+8. Pages have no `<main>` landmark, so screen readers cannot jump to the content.
+   How I checked: Lighthouse Accessibility, "Document does not have a main landmark".
 
 ## 8. Model feature
 - Gemini 3.8 Flash reads a poster and fills in title, start time and location; only the image is sent.
   How I checked: uploaded a poster on the live site and the form was filled in.
 - Every failure shows "Could not read the poster. Please type the details" and saves nothing.
   How I checked: AC-50 to AC-53 tests (no key, timeout, 429, invalid JSON).
+- Data that leaves the app: only the uploaded poster image and a fixed prompt go to Google. No user data leaves the app: no e-mails, names, passwords or session ids.
+  How I checked: `readPosterService` builds the request body from the image and the prompt only.
+- Cost of one poster call: about $0.002 (≈ 1,500 input tokens, ≈ 300 output tokens), at $0.75 per 1M input and $3.75 per 1M output tokens, Gemini API pricing page, checked 2026-12-02. The rates double on 2027-01-01.
+  How I checked: 1,500 × $0.75/1M + 300 × $3.75/1M ≈ $0.0023.
 
 ## 9. MCP
 - `npm run mcp:club` exposes three tools that call the same services as the API.
