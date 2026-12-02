@@ -42,7 +42,7 @@ export async function list_upcoming_events(userId, args) {
       const d = new Date(e.starts_at);
       const date = d.toISOString().split('T')[0];
       const time = d.toISOString().split('T')[1].slice(0, 5);
-      return `Title: ${e.title}, Date: ${date}, Time: ${time}, Location: ${e.location}, Free places: ${e.free_places}`;
+      return `Id: ${e.id}, Title: ${e.title}, Date: ${date}, Time: ${time}, Location: ${e.location}, Free places: ${e.free_places}`;
     });
     const text = formattedList.length > 0 ? formattedList.join('\n') : 'No upcoming events.';
     return toolResult(text, false, { events });

@@ -93,9 +93,11 @@ test('AC-46: calling list_upcoming_events returns the same events, in the same o
     assert.strictEqual(res.isError, false);
     assert.strictEqual(res.events.length, serviceEvents.length);
 
+    const lines = res.text.split('\n');
     for (let i = 0; i < serviceEvents.length; i++) {
       assert.strictEqual(res.events[i].title, serviceEvents[i].title);
       assert.strictEqual(res.events[i].free_places, serviceEvents[i].free_places);
+      assert.ok(lines[i].includes(`Id: ${serviceEvents[i].id}`));
       assert.ok(res.text.includes(serviceEvents[i].title));
       assert.ok(res.text.includes(String(serviceEvents[i].free_places)));
     }

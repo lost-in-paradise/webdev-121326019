@@ -1,6 +1,86 @@
 # Readiness
 
-Live: https://webdev-121326019.onrender.com
+## 1. Live URL and how to verify it
+- Live at https://webdev-121326019.onrender.com over HTTPS.
+  How I checked: opened it and signed in as `organizer@club.test`.
+- `/health` reports the app and database as working.
+  How I checked: `curl -s …/health` returned `{"status":"ok","db":"ok"}`.
+- Data lives in Neon, not in the container.
+  How I checked: created an event, ran Manual Deploy, the event was still there.
+- Render deploys only commits that passed CI.
+  How I checked: Auto-Deploy is "After CI Checks Pass"; the coverage gate went red once and green again.
+
+## 2. Environment variables
+- Required: `DATABASE_URL`, `SESSION_SECRET`. Optional: `PORT`, `NODE_ENV`, `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `MCP_TOKEN`. All are in `.env.example`.
+  How I checked: `SESSION_SECRET= npm start` stops with "missing SESSION_SECRET: see .env.example".
+- Real values are only in Render and my git-ignored `.env`, without quotes.
+  How I checked: with quotes the container failed (`ENOTFOUND base`); without them it reached Neon.
+- No secret is committed.
+  How I checked: grep of the git history for `.env` and key patterns found nothing.
+
+## 3. What happens when things fail
+
+| What fails | What the user sees | What the app does |
+| --- | --- | --- |
+| Database unreachable | Signing in shows "Internal server error" | `/health` answers 503 `{"status":"error","db":"down"}`; details in the log |
+| Bad deploy | The new heading until rollback | Rollback in Render took 25 s; change reverted in git |
+| Broken JSON to `POST /api/events` | "Invalid JSON in request body" (400) | Error handler answers 400; stack trace only in the log |
+| Valid body, not signed in | "Unauthorized" (401), or redirect to `/login` with `Accept: */*` | `requireAuth` stops the request |
+| Unknown address | "Page not found" | 404 handler |
+
+How I checked: ran each case on 2026-12-02 (wrong `DATABASE_URL` in Docker, Render rollback, `curl`).
+
+## 4. Four states of one screen
+- `/event-signups` shows loading, content, empty and error.
+  How I checked: Slow 4G for loading, a new event for empty, a member sign-up for content, a blocked request for error. Screenshots in `docs/ui/`.
+
+## 5. Request waterfall
+- `/events`: 6 requests, 8.8 kB, DOMContentLoaded 164 ms, Load 170 ms, Finish 321 ms.
+  How I checked: DevTools Network, cache disabled, warm instance.
+- Rendered in the browser: HTML, then CSS and JS, then `/api/me` twice, then `/api/events`.
+  How I checked: the Waterfall column.
+
+## 6. Security basics checked
+- A member cannot cancel an organizer's event.
+  How I checked: `fetch('/api/events/N/cancel', {method:'POST'})` as a member returned 403.
+- API routes need a session.
+  How I checked: `curl` without a session returned 401; AC-1 and AC-43 tests.
+- Errors never show a stack trace to the user.
+  How I checked: broken JSON and a too-large body return one sentence.
+- Passwords are bcrypt hashes; the role is read on every request.
+  How I checked: AC-10, AC-36, AC-41 tests.
+- Every service rule has a test.
+  How I checked: `npm run coverage`: services 100% lines and branches, locally and in CI.
+
+## 7. Known gaps, ranked by risk
+1. The seed accounts, including the admin, still use the default password from the seed script on the live site.
+   How I checked: signed in with them on the live site.
+2. No limit on sign-in attempts.
+   How I checked: no rate limiting in `src/routes/auth.js`.
+3. Sessions are kept in memory: every deploy signs everyone out.
+   How I checked: `session()` in `src/app.js` has no `store`.
+4. The free Render instance sleeps after 15 minutes; the first visit is slow.
+   How I checked: the first request after a break took much longer than the next.
+5. No limit on poster uploads; prepaid Gemini credits can run out.
+   How I checked: my credits ran out once (402).
+6. Google sign-in has `state` but no PKCE.
+   How I checked: no `code_challenge` in `getGoogleAuthUrl`.
+7. When the database is down, users see "Internal server error".
+   How I checked: the database drill in section 3.
+
+## 8. Model feature
+- Gemini 3.8 Flash reads a poster and fills in title, start time and location; only the image is sent.
+  How I checked: uploaded a poster on the live site and the form was filled in.
+- Every failure shows "Could not read the poster. Please type the details" and saves nothing.
+  How I checked: AC-50 to AC-53 tests (no key, timeout, 429, invalid JSON).
+
+## 9. MCP
+- `npm run mcp:club` exposes three tools that call the same services as the API.
+  How I checked: sent `tools/list` and called all three tools with an organizer's token.
+- It keeps the user's permissions and refuses the admin.
+  How I checked: `list_event_registrations` for another user's event returned "You do not have permission"; `mcp:token` refused the admin; a wrong token stopped the server.
+- `list_upcoming_events` returns event ids for the other tools.
+  How I checked: the list had no ids at first; fixed, now each line starts with `Id: N`.
 
 ## Checked
 

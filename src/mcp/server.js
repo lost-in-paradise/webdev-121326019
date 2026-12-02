@@ -28,7 +28,7 @@ const tools = [
   },
   {
     name: 'list_upcoming_events',
-    description: 'Return a list with a title, date, time, location and number of free places for the upcoming events, soonest first. Use it when asked for upcoming events.',
+    description: 'Return a list with an id, title, date, time, location and number of free places for the upcoming events, soonest first. Use it when asked for upcoming events. The event id can be passed to get_event and list_event_registrations.',
     inputSchema: {
       type: 'object',
       properties: {}

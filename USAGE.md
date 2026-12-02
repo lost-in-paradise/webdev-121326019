@@ -13,3 +13,6 @@ One row per agent session. In Gemini CLI, type `/stats` before you quit and copy
 | 2026-11-27 | gemini-3.8-flash, gemini-3.1-pro-preview, gemini-3.5-flash-lite, gemini-3-flash-preview | 4,261,032 | 39,068 | 3,902,313 | $0.32 |
 | 2026-12-01 | gemini-3.8-flash | 2,731,089 | 36,275 | 2,458,701 | $0.25 |
 | 2026-12-01 | gemini-3.8-flash, gemini-3-flash-preview, gemini-3.5-flash-lite | 15,640,254 | 137,844 | 14,422,876 | $1.14 |
+| 2026-12-02 | gemini-3.8-flash, gemini-3-flash-preview, gemini-3.5-flash-lite | 6,541,210 | 73,843 | 5,266,107 | $0.73 |
+| 2026-12-02 | gemini-3.8-flash, gemini-3.5-flash-lite | 1,117,790 | 11,374 | 1,002,755 | $0.09 |
+| 2026-12-02 | gemini-3.8-flash, gemini-3.5-flash-lite | 590,712 | 2,477 | 515,490 | $0.04 |

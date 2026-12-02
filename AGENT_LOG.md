@@ -96,3 +96,9 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Checkpoints: each step planned, reviewed file by file, 65 tests passing, committed separately; checked in the browser at 380/768/1280 and in both themes.
 - Went wrong: low-contrast Google button colour; header e-mail read from the wrong /api/me shape; theme toggle ignored the system dark setting; 401 message would be overwritten; dark theme mixed two colour families (switched to a soft slate palette).
 - Changed by hand: chose the dark palette and the round icon toggle.
+
+## 2026-12-02 · Exercise 4
+- Goal: env var check at startup, `/health` and error handling, Dockerfile, coverage gate in CI, deploy to Render with Neon, Google sign-in, failure drills, READINESS.md.
+- Delegated: `.env.example` and `config.js`, `/health` with 404 and error handler, Dockerfile, coverage scripts, Postgres in CI, tests for services and `google.js`, ids in `list_upcoming_events`.
+- Went wrong: `app.js` threw before the env check; `/health` was behind `requireAuth`; quotes in `.env` broke Docker (`ENOTFOUND base`); CI had no database; a test expected 400 where the code returns 409; leftover test users in Neon; dead `try/catch` in `signUpForEvent` (removed).
+- Changed by hand: `.env` values, Google OAuth client, Render settings, test data cleanup in Neon, READINESS.md, the screens table in SPEC.md.

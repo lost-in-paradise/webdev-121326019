@@ -62,7 +62,7 @@ Club events.
 | Tool | What it does | Who may call it |
 | --- | --- | --- |
 | get_event | Return the title and description of one event by its id. Use it when asked what an event covers. | organizers, members |
-| list_upcoming_events | Return a list with a title, date, time, location and number of free places for the upcoming events, soonest first. Use it when asked for upcoming events. | organizers, members|
+| list_upcoming_events | Return a list with an id, title, date, time, location and number of free places for the upcoming events, soonest first. Use it when asked for upcoming events, and pass the id to the other tools. | organizers, members|
 | list_event_registrations | Return the e-mail and sign-up date of every member registered for an event, by event id. Use it when asked who has signed up for an event. | the event's organizer |
 
 The MCP server is `src/mcp/server.js` (run with `npm run mcp:club`, over stdio). It acts as one user through a plain session token, `MCP_TOKEN` in `.env`. A token is created with `npm run mcp:token -- <email>`, shown once, and stored only as a SHA-256 hash in `mcp_tokens`. The server finds the token's owner and passes their id to the same service functions the HTTP API calls, so the same permission rules apply. It never acts as the admin: an admin token stops the server.
@@ -231,4 +231,4 @@ The spec first left it open whether the admin can use the poster feature; I deci
 ### Slice 10
 **Passed:** All criteria from Slice 10 have passed `npm test`: 65 passed. `npm run coverage` reports 87% of lines in `src/`.
 **What the agent missed, and what I did about it:**
-The course requirement says the MCP server acts as one user through a session token and never as the admin, which our e-mail setting did not meet; I added Slice 10 and changed AC-47. The first test file imported a data function that does not exist and used snake_case keys for `createEvent`; I had both fixed. Its "missing token" test would have picked up my real token from `.env`; I had it pass an empty token instead. 
+The course requirement says the MCP server acts as one user through a session token and never as the admin, which our e-mail setting did not meet; I added Slice 10 and changed AC-47. The first test file imported a data function that does not exist and used snake_case keys for `createEvent`; I had both fixed. Its "missing token" test would have picked up my real token from `.env`; I had it pass an empty token instead.
