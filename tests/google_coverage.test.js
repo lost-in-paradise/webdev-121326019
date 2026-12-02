@@ -103,7 +103,7 @@ test('google.js - getGoogleAuthUrl constructs OAuth URL with GOOGLE_CLIENT_ID an
   }
 });
 
-test.skip('google.js - getGoogleAuthUrl falls back to empty string when GOOGLE_CLIENT_ID is unset', () => {
+test('google.js - getGoogleAuthUrl falls back to empty string when GOOGLE_CLIENT_ID is unset', () => {
   const origBaseUrl = process.env.PUBLIC_BASE_URL;
   const origClientId = process.env.GOOGLE_CLIENT_ID;
 
@@ -205,7 +205,7 @@ test('google.js - getGoogleUser throws when token exchange response is not ok', 
   }
 });
 
-test.skip('google.js - getGoogleUser throws when userinfo response is not ok', async () => {
+test('google.js - getGoogleUser throws when userinfo response is not ok', async () => {
   const origFetch = globalThis.fetch;
   const origBaseUrl = process.env.PUBLIC_BASE_URL;
   const origClientId = process.env.GOOGLE_CLIENT_ID;
