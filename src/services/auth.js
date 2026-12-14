@@ -11,6 +11,9 @@ export async function registerUser(email, password) {
   if (!email || !password) {
     throw new Error('Email and password are required');
   }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('Enter a valid e-mail address');
+  }
   if (Buffer.byteLength(password, 'utf8') > 72) {
     throw new Error('Password must be at most 72 characters');
   }

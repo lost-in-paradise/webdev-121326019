@@ -9,7 +9,8 @@ const KNOWN_ERRORS = new Set([
   'Wrong e-mail or password',
   'E-mail already in use',
   'Email and password are required',
-  'Password must be at most 72 characters'
+  'Password must be at most 72 characters',
+  'Enter a valid e-mail address'
 ]);
 
 router.post('/api/auth/signup', async (req, res) => {
