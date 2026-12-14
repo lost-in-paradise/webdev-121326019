@@ -177,7 +177,8 @@ One request traced through the layers: a member clicks **Sign Up** on `/event-de
 ### Slice 11: sign-up status in the events list
 - [AC-61] A member who has signed up for an upcoming event sees "You are signed up" and a link to its details instead of the Sign Up button on `/events`, and `/api/events` returns `is_signed_up: true` for that event and `false` for the others.
 - [AC-62] A member who opens `/events` sees "Full" instead of the Sign Up button for an event with no free places they have not joined, and `/api/events` returns `free_places: 0` and `is_signed_up: false` for it.
-- AC-63: A visitor who signs up with a password longer than 72 bytes sees "Password must be at most 72 characters", and no row appears in users.
+- [AC-63] A visitor who signs up with a password longer than 72 bytes sees "Password must be at most 72 characters", and no row appears in users.
+- [AC-64] A visitor who signs up with an e-mail that is not a valid address (for example "abc" or "a@b") sees "Enter a valid e-mail address", and no row appears in users.
 
 ## Traceability
 <!-- Filled in from Exercise 3 onward: each AC id, and the test that names it. -->
