@@ -11,6 +11,9 @@ export async function registerUser(email, password) {
   if (!email || !password) {
     throw new Error('Email and password are required');
   }
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    throw new Error('Password must be at most 72 characters');
+  }
   const existing = await findUserByEmail(email);
   if (existing) {
     throw new Error('E-mail already in use');

@@ -8,7 +8,8 @@ const router = express.Router();
 const KNOWN_ERRORS = new Set([
   'Wrong e-mail or password',
   'E-mail already in use',
-  'Email and password are required'
+  'Email and password are required',
+  'Password must be at most 72 characters'
 ]);
 
 router.post('/api/auth/signup', async (req, res) => {
