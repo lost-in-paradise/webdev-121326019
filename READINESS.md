@@ -51,24 +51,23 @@ How I checked: ran each case on 2026-12-02 (wrong `DATABASE_URL` in Docker, Rend
   How I checked: AC-10, AC-36, AC-41 tests.
 - Every service rule has a test.
   How I checked: `npm run coverage`: services 100% lines and branches, locally and in CI.
+  - The seed accounts on the live site no longer use the default password from the seed script.
+  How I checked: the old password is refused on the live site; the new one works.
 
 ## 7. Known gaps, ranked by risk
-1. The seed accounts, including the admin, still use the default password from the seed script on the live site.
-   How I checked: signed in with them on the live site.
-2. No limit on sign-in attempts.
+1. No limit on sign-in attempts.
    How I checked: no rate limiting in `src/routes/auth.js`.
-3. Sessions are kept in memory: every deploy signs everyone out.
+2. Sessions are kept in memory: every deploy signs everyone out.
    How I checked: `session()` in `src/app.js` has no `store`.
-4. The free Render instance sleeps after 15 minutes; the first visit is slow.
+3. The free Render instance sleeps after 15 minutes; the first visit is slow.
    How I checked: the first request after a break took much longer than the next.
-5. No limit on how many posters a user can upload; each upload is a paid model call, so many uploads could use up the Gemini credits.
+4. No limit on how many posters a user can upload; each upload is a paid model call, so many uploads could use up the Gemini credits.
    How I checked: `grep` in the poster route and service finds only the 4 MB size limit, nothing that counts uploads.
-6. Google sign-in has `state` but no PKCE.
+5. Google sign-in has `state` but no PKCE.
    How I checked: no `code_challenge` in `getGoogleAuthUrl`.
-7. When the database is down, users see "Internal server error".
+6. When the database is down, users see "Internal server error".
    How I checked: the database drill in section 3.
-8. Pages have no `<main>` landmark, so screen readers cannot jump to the content.
-   How I checked: Lighthouse Accessibility, "Document does not have a main landmark".
+
 
 ## 8. Model feature
 - Gemini 3.8 Flash reads a poster and fills in title, start time and location; only the image is sent.

@@ -53,7 +53,7 @@ Club events.
 ## Auth
 <!-- Local sign-in plus at least one provider. Say how an account signing in both ways stays one account. -->
 - Local: e-mail and password, stored as a bcrypt hash.
-- Provider: Sign in with Google, the authorization-code flow, on the server.
+- Provider: Sign in with Google, the authorization-code flow with state and PKCE, on the server.
 - Linking: matched on Google's account id. An address Google has not marked as verified is never linked to an existing account.
 - Roles: member, organizer, admin. Every new account is a member. The role is read from `users` on every request, so a change takes effect on the next page load.
 

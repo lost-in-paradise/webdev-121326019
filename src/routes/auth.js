@@ -1,7 +1,7 @@
 import express from 'express';
 import crypto from 'crypto';
 import { registerUser, authenticateUser, signInWithGoogle } from '../services/auth.js';
-import { getGoogleAuthUrl, getGoogleUser } from '../services/google.js';
+import { getGoogleAuthUrl, getGoogleUser, generatePkcePair } from '../services/google.js';
 
 const router = express.Router();
 
@@ -58,8 +58,10 @@ router.post('/api/auth/logout', (req, res) => {
 router.get('/auth/google', (req, res) => {
   try {
     const state = crypto.randomBytes(16).toString('hex');
+    const { codeVerifier, codeChallenge } = generatePkcePair();
     req.session.oauthState = state;
-    res.redirect(getGoogleAuthUrl(state));
+    req.session.codeVerifier = codeVerifier;
+    res.redirect(getGoogleAuthUrl(state, codeChallenge));
   } catch (err) {
     res.redirect('/login?error=google_failed');
   }
@@ -69,12 +71,20 @@ router.get('/auth/google/callback', async (req, res) => {
   const { state, code } = req.query;
   if (!state || !req.session.oauthState || state !== req.session.oauthState) {
     delete req.session.oauthState;
+    delete req.session.codeVerifier;
     return res.redirect('/login?error=invalid_state');
   }
   delete req.session.oauthState;
 
+  const codeVerifier = req.session.codeVerifier;
+  delete req.session.codeVerifier;
+
+  if (!codeVerifier) {
+    return res.redirect('/login?error=google_failed');
+  }
+
   try {
-    const googleUser = await getGoogleUser(code);
+    const googleUser = await getGoogleUser(code, codeVerifier);
     const user = await signInWithGoogle(googleUser);
 
     req.session.regenerate((err) => {

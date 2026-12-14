@@ -16,7 +16,7 @@
   <script src="/assets/app.js"></script>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <header id="app-header"></header>
     <h1>Upcoming Events</h1>
     <div id="message-area" role="status" aria-live="polite"></div>
@@ -26,7 +26,7 @@
         <span class="spinner" aria-hidden="true"></span> Loading events...
       </div>
     </div>
-  </div>
+  </main>
   <script>
     async function loadEvents() {
       const container = document.getElementById('events-container');

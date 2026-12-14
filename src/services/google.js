@@ -1,9 +1,17 @@
+import crypto from 'crypto';
+
 let googleUserStub = null;
 let googleAuthUrlStub = null;
 
 export function setGoogleStubs(userStub, urlStub) {
   googleUserStub = userStub;
   googleAuthUrlStub = urlStub;
+}
+
+export function generatePkcePair() {
+  const codeVerifier = crypto.randomBytes(32).toString('base64url');
+  const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
+  return { codeVerifier, codeChallenge };
 }
 
 export function getRedirectUri() {
@@ -14,9 +22,9 @@ export function getRedirectUri() {
   return `${baseUrl.replace(/\/$/, '')}/auth/google/callback`;
 }
 
-export function getGoogleAuthUrl(state) {
+export function getGoogleAuthUrl(state, codeChallenge) {
   if (googleAuthUrlStub) {
-    return googleAuthUrlStub(state);
+    return googleAuthUrlStub(state, codeChallenge);
   }
   const clientId = process.env.GOOGLE_CLIENT_ID || '';
   const redirectUri = getRedirectUri();
@@ -25,14 +33,16 @@ export function getGoogleAuthUrl(state) {
     redirect_uri: redirectUri,
     response_type: 'code',
     scope: 'email profile',
-    state: state
+    state: state,
+    code_challenge: codeChallenge,
+    code_challenge_method: 'S256'
   });
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
-export async function getGoogleUser(code) {
+export async function getGoogleUser(code, codeVerifier) {
   if (googleUserStub) {
-    return await googleUserStub(code);
+    return await googleUserStub(code, codeVerifier);
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -47,7 +57,8 @@ export async function getGoogleUser(code) {
       client_id: clientId,
       client_secret: clientSecret,
       redirect_uri: redirectUri,
-      grant_type: 'authorization_code'
+      grant_type: 'authorization_code',
+      code_verifier: codeVerifier
     })
   });
 
