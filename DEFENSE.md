@@ -12,8 +12,6 @@ Club members see upcoming events and sign up for an event or cancel their sign-u
 
 ## Decisions I can defend
 
-## Decisions I can defend
-
 - Stack: Node + Express, PostgreSQL and plain HTML/CSS/JS, as the course set. I did not use React or an ORM: the pages are small and plain SQL is easier to read and test. A much bigger UI would make me add a framework.
 - Where the rules live: only in `src/services/`. Routes read the request and send the answer; `src/data/` only runs SQL. One exception: `/health` calls `pingDb` directly, because it has no rule to check.
 - Authentication and authorization: sign-in with a password (bcrypt hash) or with Google (state + PKCE, on the server); the session is a cookie from express-session. `requireAuth` checks that you are signed in; the services check role and owner and answer 403. I rejected JWT: a session cookie is simpler for one server.
@@ -23,7 +21,7 @@ Club members see upcoming events and sign up for an event or cancel their sign-u
 
 ## How I know it works
 
-- 112 tests pass (`npm test`); each AC in SPEC.md has a test that names it.
+- 114 tests pass (`npm test`); each AC in SPEC.md has a test that names it.
 - Coverage: services 100% lines and branches, all of src 94.7%. It shows the code ran in a test, not that the test checks the right thing, and it says nothing about how the pages look.
 - CI runs the tests with a real Postgres; Render deploys only after CI is green.
 - By hand: DB down gives 503 on /health; broken JSON 400; a member cancelling an organizer's event 403; rollback in 25 s; Lighthouse accessibility 100; MCP tools tried with a token.
@@ -32,13 +30,11 @@ Club members see upcoming events and sign up for an event or cancel their sign-u
 ## What is wrong with it
 
 1. No sign-in rate limit: passwords can be guessed without slowing down.
-2. No size limit on poster uploads (only the type is checked, `poster.js:45`).
+2. No limit on how many posters a user can upload; each upload is a paid model call.
 3. Sessions are in memory: a restart or a second server signs everyone out.
 4. When the DB is down, sign-in shows "Internal server error" instead of a clear message.
 5. Render free tier sleeps: the first request can take up to a minute.
 
 ## The thing in this repository I did not write and cannot explain
 
-<!-- Answer this one honestly, in writing, before the defence. Everybody has one.
-     Finding it now means you either learn it or say so plainly on the day, and both
-     of those go better than being shown it by somebody else. -->
+How `withTransaction` in `src/data/db.js` works inside (BEGIN, COMMIT, ROLLBACK and releasing the client). I know what it is for, but I could not explain each line. I will read it with the tests before the defence.

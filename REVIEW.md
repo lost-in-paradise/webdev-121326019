@@ -72,5 +72,5 @@ The review of my project has not arrived yet. Meanwhile I reviewed my own projec
 
 | ID | Finding | Source | Severity | Status |
 |---|---|---|---|---|
-| R100 | No max password length on sign-up; bcrypt uses only the first 72 bytes (`src/services/auth.js:10-12`) | Own review | Low | To fix: test(R100), then fix(R100) (AC-63) |
-| R101 | No e-mail format check on sign-up; `"abc"` is accepted (`src/services/auth.js:11`) | Own review | Low | To fix: test(R101), then fix(R101) (AC-64) |
+| R100 | No max password length on sign-up; bcrypt uses only the first 72 bytes (`src/services/auth.js`) | Own review | Low | Fixed: test c49045a (CI red), fix 577f6a1 (CI green). Live: 73-byte password gives 400 "Password must be at most 72 characters". |
+| R101 | No e-mail format check on sign-up; "abc" was accepted (`src/services/auth.js`) | Own review | Low | Fixed: test 2f819d0 (CI red), fix fb3275d (CI green). Live: "abc" gives 400 "Enter a valid e-mail address". |

@@ -51,8 +51,12 @@ How I checked: ran each case on 2026-12-02 (wrong `DATABASE_URL` in Docker, Rend
   How I checked: AC-10, AC-36, AC-41 tests.
 - Every service rule has a test.
   How I checked: `npm run coverage`: services 100% lines and branches, locally and in CI.
-  - The seed accounts on the live site no longer use the default password from the seed script.
+- The seed accounts on the live site no longer use the default password from the seed script.
   How I checked: the old password is refused on the live site; the new one works.
+- Google sign-in uses state and PKCE (S256).
+  How I checked: PKCE tests pass; signed in with Google on the live site.
+- Sign-up rejects passwords over 72 bytes and e-mails that are not addresses (R100, R101).
+  How I checked: on the live site both requests return 400 and no user is created.
 
 ## 7. Known gaps, ranked by risk
 1. No limit on sign-in attempts.
@@ -63,9 +67,7 @@ How I checked: ran each case on 2026-12-02 (wrong `DATABASE_URL` in Docker, Rend
    How I checked: the first request after a break took much longer than the next.
 4. No limit on how many posters a user can upload; each upload is a paid model call, so many uploads could use up the Gemini credits.
    How I checked: `grep` in the poster route and service finds only the 4 MB size limit, nothing that counts uploads.
-5. Google sign-in has `state` but no PKCE.
-   How I checked: no `code_challenge` in `getGoogleAuthUrl`.
-6. When the database is down, users see "Internal server error".
+5. When the database is down, users see "Internal server error".
    How I checked: the database drill in section 3.
 
 

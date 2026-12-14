@@ -181,10 +181,72 @@ One request traced through the layers: a member clicks **Sign Up** on `/event-de
 - [AC-64] A visitor who signs up with an e-mail that is not a valid address (for example "abc" or "a@b") sees "Enter a valid e-mail address", and no row appears in users.
 
 ## Traceability
-<!-- Filled in from Exercise 3 onward: each AC id, and the test that names it. -->
 | Criterion | Test |
 | --- | --- |
-| AC-1 |  |
+| AC-1 | `tests/slice1_auth.test.js` |
+| AC-2 | `tests/slice1_events.test.js` |
+| AC-3 | `tests/slice1_auth.test.js` |
+| AC-4 | `tests/slice1_auth.test.js` |
+| AC-5 | `tests/slice1_auth.test.js` |
+| AC-6 | `tests/slice1_auth.test.js` |
+| AC-7 | `tests/slice1_events.test.js` |
+| AC-8 | `tests/slice1_events.test.js` |
+| AC-9 | `tests/slice1_auth.test.js` |
+| AC-10 | `tests/slice1_auth.test.js` |
+| AC-11 | `tests/slice2_events.test.js` |
+| AC-12 | `tests/slice2_events.test.js` |
+| AC-13 | `tests/slice2_events.test.js` |
+| AC-14 | `tests/slice2_events.test.js` |
+| AC-15 | `tests/slice2_events.test.js` |
+| AC-16 | `tests/slice2_events.test.js` |
+| AC-17 | `tests/slice3_events.test.js` |
+| AC-18 | `tests/slice3_events.test.js` |
+| AC-19 | `tests/slice3_events.test.js` |
+| AC-20 | `tests/slice3_events.test.js` |
+| AC-21 | `tests/slice4_events.test.js` |
+| AC-22 | `tests/slice4_events.test.js` |
+| AC-23 | `tests/slice4_events.test.js` |
+| AC-24 | `tests/slice4_events.test.js`, `tests/slice6_events.test.js` |
+| AC-25 | `tests/slice4_events.test.js` |
+| AC-26 | `tests/slice5_events.test.js` |
+| AC-27 | `tests/slice5_events.test.js` |
+| AC-28 | `tests/slice5_events.test.js` |
+| AC-29 | `tests/slice5_events.test.js` |
+| AC-30 | `tests/slice5_events.test.js` |
+| AC-31 | `tests/slice6_events.test.js` |
+| AC-32 | `tests/slice6_events.test.js` |
+| AC-33 | `tests/slice6_events.test.js` |
+| AC-34 | `tests/slice7_admin.test.js` |
+| AC-35 | `tests/slice7_admin.test.js` |
+| AC-36 | `tests/slice7_admin.test.js` |
+| AC-37 | `tests/slice7_admin.test.js` |
+| AC-38 | `tests/slice7_admin.test.js` |
+| AC-39 | `tests/slice7_admin.test.js` |
+| AC-40 | `tests/slice7_admin.test.js` |
+| AC-41 | `tests/slice7_admin.test.js` |
+| AC-42 | `tests/slice7_admin.test.js` |
+| AC-43 | `tests/slice7_admin.test.js` |
+| AC-44 | `tests/slice8_mcp.test.js` |
+| AC-45 | `tests/slice8_mcp.test.js` |
+| AC-46 | `tests/slice8_mcp.test.js` |
+| AC-47 | `tests/slice8_mcp.test.js` |
+| AC-48 | `tests/slice8_mcp.test.js` |
+| AC-49 | `tests/slice9_poster.test.js` |
+| AC-50 | `tests/slice9_poster.test.js` |
+| AC-51 | `tests/slice9_poster.test.js` |
+| AC-52 | `tests/slice9_poster.test.js` |
+| AC-53 | `tests/slice9_poster.test.js` |
+| AC-54 | `tests/slice9_poster.test.js` |
+| AC-55 | `tests/slice9_poster.test.js` |
+| AC-56 | `tests/slice10_mcp_token.test.js` |
+| AC-57 | `tests/slice10_mcp_token.test.js` |
+| AC-58 | `tests/slice10_mcp_token.test.js` |
+| AC-59 | `tests/slice10_mcp_token.test.js` |
+| AC-60 | `tests/slice10_mcp_token.test.js` |
+| AC-61 | `tests/slice11_signup_status.test.js` |
+| AC-62 | `tests/slice11_signup_status.test.js` |
+| AC-63 | `tests/r100_password_length.test.js` |
+| AC-64 | `tests/r101_email_format.test.js` |
 
 ## Spec vs result
 <!-- After the agent builds the slice: which criteria passed, which it missed or reinterpreted, and what you changed in this spec because of it. -->

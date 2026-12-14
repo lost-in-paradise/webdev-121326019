@@ -127,3 +127,11 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Went wrong: the first answer was stopped by Gemini's safety filter ("Response stopped due to safety reasons"); I reworded the request as a code review without exploit steps.
 - Result: 7 findings, 2 withdrawn by B itself; 5 confirmed by hand.
 - Changed by hand: every verdict and piece of evidence in REVIEW.md, the triage table, DEFENSE.md.
+
+
+## 2026-12-14 · Own gaps R100 and R101
+- Goal: reject passwords over 72 bytes (AC-63) and e-mails that are not addresses (AC-64) on sign-up.
+- Delegated: one failing test per gap, then the check in `registerUser` and the message in `KNOWN_ERRORS`.
+- Checkpoints: each test failed with 201 !== 400 and was committed alone (CI red); after each fix all tests passed (114 in the end), services coverage 100%, CI green; both checked on the live site (400).
+- Went wrong: the Gemini CLI turned "a@b" into a file reference (`a @checks/lib.mjs`); rejected the file and asked again without the at sign. Render Auto-Deploy was Off, so nothing had deployed since Exercise 4; set it back to "After CI Checks Pass".
+- Changed by hand: AC-63 and AC-64 in SPEC.md, the Replies section in REVIEW.md, the Render setting.
