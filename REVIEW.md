@@ -24,7 +24,11 @@ Run locally in Docker (their Dockerfile) with a local Postgres. Two test account
 | R14 | Past events readable by id | B | – | False positive | SPEC.md line 50: `get_event` is for any signed-in member, no date limit. |
 | R15 | docs/UI.md checklist not filled in | Own review | Low | Confirmed | `grep -n "\[x\]" docs/UI.md` finds nothing; all 17 items are `[ ]`. |
 
-Review A and B overlapped on R1 only; R5 is close to R4. B withdrew R13 and R14 itself.
+## Precision
+
+- Pass A: 6 of 8 findings real (R10 false positive, R12 unclear).
+- Pass B: 5 of 7 findings real (R13 and R14 false positives, which B withdrew itself).
+- Overlap: only R1 was found by both; R5 is close to R4.
 
 ## Checked by hand
 
@@ -61,3 +65,12 @@ No item is ticked, so I checked 3:
 - No `innerHTML`, `child_process` or `exec(` in src/ or public/: user input does not reach HTML or a shell.
 - Dependencies: 5 (bcryptjs, connect-pg-simple, express, express-session, pg), all used.
 - Found only by hand: R15 (UI checklist empty); no agent found it.
+
+## Replies to the review of my project
+
+The review of my project has not arrived yet. Meanwhile I reviewed my own project with the same checks I used on my partner's and found two gaps:
+
+| ID | Finding | Source | Severity | Status |
+|---|---|---|---|---|
+| R100 | No max password length on sign-up; bcrypt uses only the first 72 bytes (`src/services/auth.js:10-12`) | Own review | Low | To fix: test(R100), then fix(R100) (AC-63) |
+| R101 | No e-mail format check on sign-up; `"abc"` is accepted (`src/services/auth.js:11`) | Own review | Low | To fix: test(R101), then fix(R101) (AC-64) |

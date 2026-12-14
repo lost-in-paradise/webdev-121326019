@@ -102,3 +102,28 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Delegated: `.env.example` and `config.js`, `/health` with 404 and error handler, Dockerfile, coverage scripts, Postgres in CI, tests for services and `google.js`, ids in `list_upcoming_events`.
 - Went wrong: `app.js` threw before the env check; `/health` was behind `requireAuth`; quotes in `.env` broke Docker (`ENOTFOUND base`); CI had no database; a test expected 400 where the code returns 409; leftover test users in Neon; dead `try/catch` in `signUpForEvent` (removed).
 - Changed by hand: `.env` values, Google OAuth client, Render settings, test data cleanup in Neon, READINESS.md, the screens table in SPEC.md.
+
+
+## 2026-12-14 · PKCE for Google sign-in
+- Goal: add PKCE (S256) to the Google sign-in so a stolen code cannot be used.
+- Delegated: `generatePkcePair`, `code_challenge` in the auth URL, `code_verifier` in the token request, the verifier stored in and removed from the session, tests.
+- Checkpoints: plan reviewed; services coverage still 100%; signed in with Google on the live site.
+- Went wrong: nothing major.
+- Changed by hand: the Auth line in SPEC.md, READINESS.md.
+
+## 2026-12-14 · Slice 11: sign-up status in the events list
+- Goal: a member sees "You are signed up" or "Full" in the list (AC-61, AC-62).
+- Delegated: `is_signed_up` in `findUpcomingEvents`, the user id passed from the route, `events.html`, tests.
+- Checkpoints: plan reviewed; first edit to `src/data/events.js` rejected, then checked that it was applied by the AC-61 test; 112 passing.
+- Changed by hand: Slice 11 and AC-61/62 in SPEC.md.
+
+## 2026-12-14 · Peer review pass A (webdev-121326025)
+- Goal: a skeptical, read-only review of my partner's code at 492ee67.
+- Delegated: reading the code and listing findings; I answered No to every command.
+- Result: 8 findings (A1–A8); 6 confirmed by hand, 1 false positive, 1 unclear.
+
+## 2026-12-14 · Peer review pass B (webdev-121326025)
+- Goal: a second, independent pass with a different prompt.
+- Went wrong: the first answer was stopped by Gemini's safety filter ("Response stopped due to safety reasons"); I reworded the request as a code review without exploit steps.
+- Result: 7 findings, 2 withdrawn by B itself; 5 confirmed by hand.
+- Changed by hand: every verdict and piece of evidence in REVIEW.md, the triage table, DEFENSE.md.
