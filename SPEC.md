@@ -49,6 +49,7 @@ Club events.
 - Input: one PNG or JPEG poster image (max 4 MB) uploaded by an organizer or the admin on `/event`, sent to `POST /api/events/poster`; nothing about any member is sent.
 - Output: a suggested title, start date and time, and location, filled into the form for the organizer to correct.
 - When it fails (fallback): no key, no answer within 10 seconds (timeout), a 429 or other error, or an answer that is not valid JSON all return empty fields and the note "Could not read the poster. Please type the details". Nothing is ever saved without the organizer pressing Save.
+- Why this model: it reads images (the posters), it is cheap and fast for one call, and the course's Gemini account was already set up. `GEMINI_MODEL` can switch to a bigger model if it misreads posters.
 
 ## Auth
 <!-- Local sign-in plus at least one provider. Say how an account signing in both ways stays one account. -->

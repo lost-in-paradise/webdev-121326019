@@ -7,7 +7,7 @@ Club members see upcoming events and sign up for an event or cancel their sign-u
 ## The three files I will open
 
 1. `src/services/events.js`, because it enforces the rules: `signUpForEvent` (lines 43–83) refuses organizers and admins, cancelled or started events, a second sign-up and a full event; `updateEventService` (lines 164–168) lets only the owner or an admin change an event.
-2. `src/data/events.js`, because it is the boundary to the database: all SQL is here, the service calls these functions, and the routes do not touch the database (the one exception is `/health`, which calls `pingDb` directly to check the connection).
+2. `src/data/events.js`, because it is the boundary to the database: all SQL is here, the service calls these functions, and the routes do not touch the database (the one exception is `/health`, which calls `pingDb` directly). Line 41 locks the event row with `FOR UPDATE`, so two sign-ups for the last place cannot both succeed (AC-14).
 3. `src/services/google.js`, because it holds the Google sign-in steps: `generatePkcePair` makes a one-time secret and its hash, `getGoogleAuthUrl` sends the user to Google with the state and the hash, and `getGoogleUser` exchanges Google's code for the user's email, sending the secret to prove it is the same app.
 
 ## Decisions I can defend
