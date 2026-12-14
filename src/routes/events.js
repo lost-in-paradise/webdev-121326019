@@ -16,7 +16,7 @@ router.get('/api/me', (req, res) => {
 
 router.get('/api/events', async (req, res) => {
   try {
-    const events = await getUpcomingEvents();
+    const events = await getUpcomingEvents(req.user.id);
     res.json({ success: true, events });
   } catch (err) {
     res.status(500).json({ success: false, error: 'Internal server error' });

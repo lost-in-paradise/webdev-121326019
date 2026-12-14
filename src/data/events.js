@@ -8,10 +8,13 @@ export async function createEvent({ title, startsAt, location, description, capa
   return result.rows[0];
 }
 
-export async function findUpcomingEvents() {
+export async function findUpcomingEvents(userId) {
   const result = await pool.query(
     `SELECT e.id, e.title, e.starts_at, e.location, e.description, e.capacity, e.status, e.organizer_id,
-            (e.capacity - COALESCE(r.reg_count, 0))::int AS free_places
+            (e.capacity - COALESCE(r.reg_count, 0))::int AS free_places,
+            EXISTS (
+              SELECT 1 FROM registrations reg WHERE reg.event_id = e.id AND reg.user_id = $1
+            ) AS is_signed_up
      FROM events e
      LEFT JOIN (
        SELECT event_id, COUNT(*)::int AS reg_count
@@ -19,7 +22,8 @@ export async function findUpcomingEvents() {
        GROUP BY event_id
      ) r ON r.event_id = e.id
      WHERE e.starts_at > NOW()
-     ORDER BY e.starts_at ASC`
+     ORDER BY e.starts_at ASC`,
+    [userId || null]
   );
   return result.rows;
 }

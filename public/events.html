@@ -116,32 +116,50 @@
             card.appendChild(statusEl);
           }
 
-          if (role === 'member' && ev.status !== 'cancelled') {
-            const signUpBtn = document.createElement('button');
-            signUpBtn.textContent = 'Sign Up';
-            signUpBtn.className = 'btn btn-primary';
-            signUpBtn.addEventListener('click', async () => {
-              signUpBtn.disabled = true;
-              const messageArea = document.getElementById('message-area');
-              try {
-                const signupRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
-                const signupData = await signupRes.json();
-                if (signupRes.ok && signupData.success) {
-                  messageArea.textContent = signupData.message || 'You are signed up';
-                  messageArea.className = 'message message-success';
-                  loadEvents();
-                } else {
-                  messageArea.textContent = signupData.error || signupData.message || 'Could not sign up for this event.';
+          if (role === 'member') {
+            if (ev.status === 'cancelled') {
+              // keep "Status: Cancelled", no button (as now)
+            } else if (ev.is_signed_up) {
+              const signedUpEl = document.createElement('div');
+              signedUpEl.className = 'event-detail';
+              signedUpEl.appendChild(document.createTextNode('You are signed up '));
+              const detailsLink = document.createElement('a');
+              detailsLink.href = `/event-details?id=${ev.id}`;
+              detailsLink.textContent = 'Details';
+              signedUpEl.appendChild(detailsLink);
+              card.appendChild(signedUpEl);
+            } else if (ev.free_places <= 0) {
+              const fullEl = document.createElement('div');
+              fullEl.className = 'event-detail';
+              fullEl.textContent = 'Full';
+              card.appendChild(fullEl);
+            } else {
+              const signUpBtn = document.createElement('button');
+              signUpBtn.textContent = 'Sign Up';
+              signUpBtn.className = 'btn btn-primary';
+              signUpBtn.addEventListener('click', async () => {
+                signUpBtn.disabled = true;
+                const messageArea = document.getElementById('message-area');
+                try {
+                  const signupRes = await apiFetch(`/api/events/${ev.id}/signup`, { method: 'POST' });
+                  const signupData = await signupRes.json();
+                  if (signupRes.ok && signupData.success) {
+                    messageArea.textContent = signupData.message || 'You are signed up';
+                    messageArea.className = 'message message-success';
+                    loadEvents();
+                  } else {
+                    messageArea.textContent = signupData.error || signupData.message || 'Could not sign up for this event.';
+                    messageArea.className = 'message message-error';
+                    signUpBtn.disabled = false;
+                  }
+                } catch (err) {
+                  messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
                   messageArea.className = 'message message-error';
                   signUpBtn.disabled = false;
                 }
-              } catch (err) {
-                messageArea.textContent = 'Could not reach the server. Check your connection and try again.';
-                messageArea.className = 'message message-error';
-                signUpBtn.disabled = false;
-              }
-            });
-            card.appendChild(signUpBtn);
+              });
+              card.appendChild(signUpBtn);
+            }
           }
 
           container.appendChild(card);

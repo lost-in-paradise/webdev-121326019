@@ -3,8 +3,8 @@ import { findUserById } from '../data/users.js';
 import { findRegistrationWithClient, countRegistrationsWithClient, createRegistrationWithClient, deleteRegistrationWithClient, findRegistrationsByEventId } from '../data/registrations.js';
 import { withTransaction } from '../data/db.js';
 
-export async function getUpcomingEvents() {
-  const events = await findUpcomingEvents();
+export async function getUpcomingEvents(userId) {
+  const events = await findUpcomingEvents(userId);
   return events.map(event => ({
     id: event.id,
     title: event.title,
@@ -13,7 +13,8 @@ export async function getUpcomingEvents() {
     description: event.description,
     capacity: event.capacity,
     free_places: event.free_places,
-    status: event.status
+    status: event.status,
+    is_signed_up: event.is_signed_up
   }));
 }
 

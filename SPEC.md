@@ -72,7 +72,7 @@ The MCP server is `src/mcp/server.js` (run with `npm run mcp:club`, over stdio).
 Technologies: plain HTML, CSS and JavaScript, works on desktop and phone screens.
 Screens:
 - `/login`: Log in and sign up the user with e-mail and password or Google account.
-- `/events`: Shows the upcoming events, soonest first, each with its title, date and number of free places.
+- `/events`: Shows the upcoming events, soonest first, each with its title, date and number of free places. A member sees Sign Up on an event with free places, "You are signed up" with a link to the details on an event they joined, and "Full" on a full event they have not joined.
 - `/event-details`: Shows a title, date, time, location, description, number of free places and member status(signup or not for the event). Used by members to see details about the event. Details are retrieve by event_id. Member can signup or withdraw on this screen.
 - `/event`: Use to create, edit or cancel an event. Used by organizers for their own events and by the admin for any event. Can not be used by members.
 - `/event-signups`: Organizers can see a list with signed-up members for their own event and remove a member from it. Used by organizers for their own events and by the admin for any event. Can not be used by members.
@@ -174,6 +174,9 @@ One request traced through the layers: a member clicks **Sign Up** on `/event-de
 - [AC-59] The MCP server started with a missing or unknown `MCP_TOKEN` stops with "Invalid MCP token", and no tool can be called.
 - [AC-60] The MCP server started with a token that belongs to the admin stops with "The MCP server cannot act as the admin", and no tool can be called.
 
+### Slice 11: sign-up status in the events list
+- [AC-61] A member who has signed up for an upcoming event sees "You are signed up" and a link to its details instead of the Sign Up button on `/events`, and `/api/events` returns `is_signed_up: true` for that event and `false` for the others.
+- [AC-62] A member who opens `/events` sees "Full" instead of the Sign Up button for an event with no free places they have not joined, and `/api/events` returns `free_places: 0` and `is_signed_up: false` for it.
 
 ## Traceability
 <!-- Filled in from Exercise 3 onward: each AC id, and the test that names it. -->
@@ -232,3 +235,8 @@ The spec first left it open whether the admin can use the poster feature; I deci
 **Passed:** All criteria from Slice 10 have passed `npm test`: 65 passed. `npm run coverage` reports 87% of lines in `src/`.
 **What the agent missed, and what I did about it:**
 The course requirement says the MCP server acts as one user through a session token and never as the admin, which our e-mail setting did not meet; I added Slice 10 and changed AC-47. The first test file imported a data function that does not exist and used snake_case keys for `createEvent`; I had both fixed. Its "missing token" test would have picked up my real token from `.env`; I had it pass an empty token instead.
+
+### Slice 11
+**Passed:** AC-61 and AC-62 pass `npm test`: 112 passed.
+**What the agent missed, and what I did about it:**
+The events list showed Sign Up on events the member had already joined and on full events. I added `is_signed_up` from the database and the "Full" state. The first edit to the data layer was rejected and had to be applied again.
